@@ -102,6 +102,8 @@ a.chip{min-height:32px;display:inline-flex;align-items:center;font-size:14px}
 code{background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 @media(max-width:600px){.trow{grid-template-columns:1fr}.big{text-align:left}.grps{margin-left:0}.tabs .sp{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.langbtn{min-height:32px;padding:0 10px;font-size:13px;letter-spacing:.02em}
+.box .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 </style>
 </head>
 <body>
@@ -110,59 +112,103 @@ code{background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anyw
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 {
-/* ====== CONFIGURACIÓN: pega aquí los datos de tu proyecto de Supabase ====== */
-const SUPABASE_URL = 'https://qnwvzarusedtisldwenq.supabase.co';       // ej. https://abcdxyz.supabase.co
-const SUPABASE_KEY = 'sb_publishable_MV4KRPPGqqRQU2obZPSW4w_ltVI4YfH';   // la llave "publishable" o "anon" (nunca la service_role/secret)
-/* ========================================================================== */
+/* ====== CONFIGURACIÓN / CONFIG ====== */
+const SUPABASE_URL = 'https://qnwvzarusedtisldwenq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_MV4KRPPGqqRQU2obZPSW4w_ltVI4YfH';   // publishable key (nunca la secret/service_role)
+/* =================================== */
 
+const L=(es,en)=>({es,en});
 const TASKS=[
-{k:'referral',t:'Referral form (job form)'},
-{k:'telefono',t:'Registrar el teléfono del cliente (cel)'},
-{k:'ramon',t:'Enviar contacto a Ramón'},
-{k:'claims',t:'Make a claims',groups:[['A) Cliente',[['a_pip','P.I.P'],['a_ajustador','Ajustador'],['a_limite','Límite P.I.P'],['a_rc','Enviado PIP a RC Medical'],['a_pago','Recibimos información del pago P.I.P']]],['B) Otro driver',[['b_ajustador','Ajustador'],['b_limites','Límites'],['b_resp','Aceptación de responsabilidad']]]]},
-{k:'loas',t:'Enviar LOAs'},
-{k:'policia',t:'Solicitud de reporte de policía'},
-{k:'mapa',t:'Mapa del accidente'},
-{k:'audio',t:'Redactar el accidente con el audio'},
-{k:'limites',t:'Solicitud de límites'},
-{k:'master',t:'Alimentar el máster'}];
+{k:'referral',t:L('Referral form (job form)','Referral form (job form)')},
+{k:'telefono',t:L('Registrar el teléfono del cliente (cel)',"Register client's phone (cell)")},
+{k:'ramon',t:L('Enviar contacto a Ramón','Send contact to Ramón')},
+{k:'claims',t:L('Make a claims','Make claims'),groups:[
+  [L('A) Cliente','A) Client'),[['a_pip',L('P.I.P','P.I.P')],['a_ajustador',L('Ajustador','Adjuster')],['a_limite',L('Límite P.I.P','P.I.P limit')],['a_rc',L('Enviado PIP a RC Medical','PIP sent to RC Medical')],['a_pago',L('Recibimos información del pago P.I.P','P.I.P payment info received')]]],
+  [L('B) Otro driver','B) Other driver'),[['b_ajustador',L('Ajustador','Adjuster')],['b_limites',L('Límites','Limits')],['b_resp',L('Aceptación de responsabilidad','Liability accepted')]]]]},
+{k:'loas',t:L('Enviar LOAs','Send LOAs')},
+{k:'policia',t:L('Solicitud de reporte de policía','Police report request')},
+{k:'mapa',t:L('Mapa del accidente','Accident map')},
+{k:'audio',t:L('Redactar el accidente con el audio','Write up the accident from the audio')},
+{k:'limites',t:L('Solicitud de límites','Limits request')},
+{k:'master',t:L('Alimentar el máster','Update the master')}];
 TASKS.forEach(t=>{if(t.groups)t.subs=t.groups.flatMap(g=>g[1])});
+
+const STR={
+es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email:'Correo',pw:'Contraseña',enter:'Entrar',forgot:'Olvidé mi contraseña',
+ badlogin:'Correo o contraseña incorrectos.',needEmail:'Escribe primero tu correo.',resetSent:'Si el correo existe, te llegó un enlace para crear una contraseña nueva.',
+ newPwT:'Nueva contraseña',newPwD:'Escribe la contraseña que vas a usar de ahora en adelante.',newPw:'Contraseña nueva',savePw:'Guardar contraseña',
+ cfgT:'Falta conectar Supabase',cfgD:'Pega tu Project URL y tu publishable key en las líneas de CONFIGURACIÓN al inicio del script.',
+ logout:'Salir',active:'Casos activos',pendTasks:'Tareas pendientes',upToDate:'Casos al día',cases:'Casos',byTask:'Pendientes por tarea',newCase:'+ Nuevo caso',
+ search:'Buscar cliente',fPend:'Con pendientes',fDone:'Completos',fArch:'Archivados',fAll:'Todos',backup:'Descargar respaldo',loading:'Cargando casos…',
+ eNone:'Ningún cliente coincide con la búsqueda.',ePend:'No hay casos con pendientes. Todo al día.',eDone:'Aún no hay casos completos.',eArch:'No hay casos archivados.',eAll:'Todavía no hay casos. Crea el primero con "+ Nuevo caso".',
+ stPend:'Pendiente',stDone:'Completo',ready:'Listo',of:'de',back:'← Todos los casos',gone:'Este caso ya no existe.',loadingShort:'Cargando…',
+ accident:'Accidente',intake:'Ingreso',archived:'Archivado',doneOf:(d,n,p)=>`de ${n} hechas · ${p} pendientes`,
+ notes:'Notas del caso',notesPh:'Cualquier detalle del caso',copy:'Copiar pendientes',edit:'Editar datos',archive:'Archivar',reactivate:'Reactivar',del:'Eliminar',
+ byTaskD:'Cada tarea con los clientes que todavía la tienen pendiente.',copyAll:'Copiar resumen',cnt:n=>n?n+(n===1?' pendiente':' pendientes'):'Al día',
+ editT:'Editar caso',newT:'Nuevo caso',name:'Nombre del cliente',accDate:'Fecha del accidente',inDate:'Fecha de ingreso',cancel:'Cancelar',save:'Guardar',create:'Crear caso',needName:'Escribe el nombre del cliente.',
+ delT:'¿Eliminar este caso?',delD:n=>`Se borrará <b>${n}</b> con todo su checklist y no se puede deshacer. Si solo está cerrado, mejor archívalo.`,
+ connected:'Conectado',saving:'Guardando…',saved:'Guardado',notSaved:'No se guardó: ',loadErr:'No se pudieron cargar los casos: ',notesSaved:'Notas guardadas',
+ created:'Caso creado',deleted:'Caso eliminado',archivedMsg:'Caso archivado',reactMsg:'Caso reactivado',copied:'Copiado al portapapeles',noCopy:'No se pudo copiar',
+ pendOf:n=>`Pendientes de ${n}:`,allDone:n=>`${n}: todo listo.`,allClear:'Todo al día.',mark:'Marcar',unmark:'Desmarcar',filter:'Filtro'},
+en:{title:'Case checklist',signin:'Sign in with your email and password.',email:'Email',pw:'Password',enter:'Sign in',forgot:'Forgot my password',
+ badlogin:'Wrong email or password.',needEmail:'Type your email first.',resetSent:'If the email exists, a link to set a new password was sent.',
+ newPwT:'New password',newPwD:'Type the password you will use from now on.',newPw:'New password',savePw:'Save password',
+ cfgT:'Supabase is not connected',cfgD:'Paste your Project URL and publishable key in the CONFIG lines at the top of the script.',
+ logout:'Sign out',active:'Active cases',pendTasks:'Pending tasks',upToDate:'Cases up to date',cases:'Cases',byTask:'Pending by task',newCase:'+ New case',
+ search:'Search client',fPend:'With pending',fDone:'Complete',fArch:'Archived',fAll:'All',backup:'Download backup',loading:'Loading cases…',
+ eNone:'No client matches the search.',ePend:'No cases with pending items. All up to date.',eDone:'No complete cases yet.',eArch:'No archived cases.',eAll:'No cases yet. Create the first one with "+ New case".',
+ stPend:'Pending',stDone:'Complete',ready:'Done',of:'of',back:'← All cases',gone:'This case no longer exists.',loadingShort:'Loading…',
+ accident:'Accident',intake:'Intake',archived:'Archived',doneOf:(d,n,p)=>`of ${n} done · ${p} pending`,
+ notes:'Case notes',notesPh:'Any detail about the case',copy:'Copy pending',edit:'Edit details',archive:'Archive',reactivate:'Reactivate',del:'Delete',
+ byTaskD:'Each task with the clients who still have it pending.',copyAll:'Copy summary',cnt:n=>n?n+' pending':'Up to date',
+ editT:'Edit case',newT:'New case',name:'Client name',accDate:'Accident date',inDate:'Intake date',cancel:'Cancel',save:'Save',create:'Create case',needName:"Type the client's name.",
+ delT:'Delete this case?',delD:n=>`<b>${n}</b> and its whole checklist will be deleted. This cannot be undone. If it is only closed, archive it instead.`,
+ connected:'Connected',saving:'Saving…',saved:'Saved',notSaved:'Not saved: ',loadErr:'Could not load cases: ',notesSaved:'Notes saved',
+ created:'Case created',deleted:'Case deleted',archivedMsg:'Case archived',reactMsg:'Case reactivated',copied:'Copied to clipboard',noCopy:'Could not copy',
+ pendOf:n=>`Pending for ${n}:`,allDone:n=>`${n}: all done.`,allClear:'All up to date.',mark:'Check',unmark:'Uncheck',filter:'Filter'}};
+
+let lang='es';
+try{const s=localStorage.getItem('ck-lang');if(s==='es'||s==='en')lang=s}catch(e){}
+const T=k=>STR[lang][k];
+const tx=o=>o[lang];
+const LANGBTN=()=>`<button type="button" class="langbtn" data-lang aria-label="${lang==='es'?'Switch to English':'Cambiar a español'}">${lang==='es'?'EN':'ES'}</button>`;
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const fmt=d=>{if(!d)return '—';const p=String(d).split('-');return p.length<3?esc(d):`${+p[2]} ${MES[+p[1]-1]||''} ${p[0]}`};
+const MES={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const fmt=d=>{if(!d)return '—';const p=String(d).split('-');if(p.length<3)return esc(d);const m=MES[lang][+p[1]-1]||'';return lang==='en'?`${m} ${+p[2]}, ${p[0]}`:`${+p[2]} ${m} ${p[0]}`};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 let sb=null,chan=null,user=null,view='boot',recovery=false,CASES=[],loaded=false,pending=0,needRefresh=false,rt=null;
-let statusTxt='',statusCls='',q='',filter='pend';
+let statusKey='',statusRaw='',statusCls='',q='',filter='pend';
 try{filter=sessionStorage.getItem('ck-filter')||'pend'}catch(e){}
 
 const toApp=r=>({id:r.id,name:r.nombre,accident:r.fecha_accidente||'',created:r.fecha_ingreso||'',archived:!!r.archivado,notes:r.notas||'',items:r.items||{}});
 const isDone=(c,t)=>{const it=c.items[t.k]||{};return t.subs?t.subs.every(([s])=>it.subs&&it.subs[s]):!!it.done};
 const pend=c=>TASKS.filter(t=>!isDone(c,t));
-const miss=(c,t)=>{if(!t.groups)return '';const ss=(c.items[t.k]||{}).subs||{};return ': '+t.groups.map(([g,l])=>{const m=l.filter(([s])=>!ss[s]).map(x=>x[1]);return m.length?g+' ('+m.join(', ')+')':''}).filter(Boolean).join('; ')};
+const miss=(c,t)=>{if(!t.groups)return '';const ss=(c.items[t.k]||{}).subs||{};return ': '+t.groups.map(([g,l])=>{const m=l.filter(([s])=>!ss[s]).map(x=>tx(x[1]));return m.length?tx(g)+' ('+m.join(', ')+')':''}).filter(Boolean).join('; ')};
 const item=(c,k)=>c.items[k]||(c.items[k]={});
 const byId=id=>CASES.find(c=>c.id===id);
 const active=()=>CASES.filter(c=>!c.archived);
 const cur=()=>{const h=location.hash.slice(1);return h.startsWith('caso-')?byId(h.slice(5)):null};
 
-function setStatus(t,c){statusTxt=t;statusCls=c||'';const el=$('#status');if(el){el.textContent=t;el.className='status '+statusCls}}
+const statusText=()=>(statusKey?T(statusKey):'')+statusRaw;
+function setStatus(key,raw,cls){statusKey=key||'';statusRaw=raw||'';statusCls=cls||'';const el=$('#status');if(el){el.textContent=statusText();el.className='status '+statusCls}}
 
 /* ---------- datos ---------- */
 async function load(soft){
   const {data,error}=await sb.from('casos').select('*').order('fecha_ingreso',{ascending:false});
-  if(error){setStatus('No se pudieron cargar los casos: '+error.message,'bad');if(!soft)render();return}
+  if(error){setStatus('loadErr',error.message,'bad');if(!soft)render();return}
   CASES=data.map(toApp);loaded=true;
   const a=document.activeElement;
   if(soft&&a&&a.id==='q'){const el=$('#cards');if(el)el.innerHTML=listCards();renderStats()}else render();
 }
-async function save(c,fields,okMsg){
-  pending++;setStatus('Guardando…');
+async function save(c,fields,okKey){
+  pending++;setStatus('saving');
   const {error}=await sb.from('casos').update(fields).eq('id',c.id);
   pending--;
-  if(error){setStatus('No se guardó: '+error.message,'bad');load(true)}else setStatus(okMsg||'Guardado')
+  if(error){setStatus('notSaved',error.message,'bad');load(true)}else setStatus(okKey||'saved')
 }
 function scheduleRefresh(){
   clearTimeout(rt);
@@ -178,28 +224,29 @@ function backup(){
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 
-/* ---------- pantallas de acceso ---------- */
+/* ---------- acceso ---------- */
 function gate(inner){$('#app').innerHTML=`<div class="gate">${inner}</div>`}
-function configView(){gate(`<div class="box"><h2>Falta conectar Supabase</h2><p>Abre <code>indexcheck.html</code> y pega tu Project URL y tu publishable key en las dos líneas de CONFIGURACIÓN al inicio del script.</p></div>`)}
+function configView(){gate(`<div class="box"><div class="top"><h2>${T('cfgT')}</h2>${LANGBTN()}</div><p>${T('cfgD')}</p></div>`)}
 function loginView(){
-  gate(`<form class="box" id="lf"><h2>Checklist de casos</h2><p>Entra con tu correo y contraseña.</p>
-<label>Correo<input name="email" type="email" autocomplete="username" required></label>
-<label>Contraseña<input name="pw" type="password" autocomplete="current-password" required></label>
+  const prev=$('#lf'),em=prev?prev.elements.email.value:'';
+  gate(`<form class="box" id="lf"><div class="top"><h2>${T('title')}</h2>${LANGBTN()}</div><p>${T('signin')}</p>
+<label>${T('email')}<input name="email" type="email" autocomplete="username" required value="${esc(em)}"></label>
+<label>${T('pw')}<input name="pw" type="password" autocomplete="current-password" required></label>
 <p class="err" id="lerr"></p><p class="msg" id="lmsg"></p>
-<div class="actions" style="justify-content:space-between"><button type="button" class="link" id="forgot">Olvidé mi contraseña</button><button class="primary" type="submit">Entrar</button></div></form>`);
-  const f=$('#lf');f.elements.email.focus();
+<div class="actions" style="justify-content:space-between"><button type="button" class="link" id="forgot">${T('forgot')}</button><button class="primary" type="submit">${T('enter')}</button></div></form>`);
+  const f=$('#lf');if(!em)f.elements.email.focus();
   f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;$('#lerr').textContent='';
     const {error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});
-    b.disabled=false;if(error)$('#lerr').textContent=/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':error.message});
-  $('#forgot').addEventListener('click',async()=>{const em=f.elements.email.value.trim();$('#lerr').textContent='';$('#lmsg').textContent='';
-    if(!em){$('#lerr').textContent='Escribe primero tu correo.';return}
-    const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
-    if(error)$('#lerr').textContent=error.message;else $('#lmsg').textContent='Si el correo existe, te llegó un enlace para crear una contraseña nueva.'});
+    b.disabled=false;if(error)$('#lerr').textContent=/invalid/i.test(error.message)?T('badlogin'):error.message});
+  $('#forgot').addEventListener('click',async()=>{const v=f.elements.email.value.trim();$('#lerr').textContent='';$('#lmsg').textContent='';
+    if(!v){$('#lerr').textContent=T('needEmail');return}
+    const {error}=await sb.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname});
+    if(error)$('#lerr').textContent=error.message;else $('#lmsg').textContent=T('resetSent')});
 }
 function recoveryView(){
-  gate(`<form class="box" id="rf"><h2>Nueva contraseña</h2><p>Escribe la contraseña que vas a usar de ahora en adelante.</p>
-<label>Contraseña nueva<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
-<p class="err" id="rerr"></p><div class="actions"><button class="primary" type="submit">Guardar contraseña</button></div></form>`);
+  gate(`<form class="box" id="rf"><div class="top"><h2>${T('newPwT')}</h2>${LANGBTN()}</div><p>${T('newPwD')}</p>
+<label>${T('newPw')}<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+<p class="err" id="rerr"></p><div class="actions"><button class="primary" type="submit">${T('savePw')}</button></div></form>`);
   const f=$('#rf');f.elements.pw.focus();
   f.addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:f.elements.pw.value});
     if(error){$('#rerr').textContent=error.message;return}recovery=false;history.replaceState(null,'',location.pathname);route()});
@@ -208,91 +255,99 @@ function recoveryView(){
 /* ---------- app ---------- */
 function stats(){const a=active();return {n:a.length,p:a.reduce((n,c)=>n+pend(c).length,0),ok:a.filter(c=>!pend(c).length).length}}
 function renderStats(){const s=stats(),dd=document.querySelectorAll('#stats dd');if(dd.length===3){dd[0].textContent=s.n;dd[1].textContent=s.p;dd[2].textContent=s.ok}}
-function stripHTML(){const s=stats();return `<header class="strip"><div class="in"><div><h1>Checklist de casos</h1>
-<div class="who"><span id="status" class="status ${statusCls}">${esc(statusTxt)}</span><span>${esc(user&&user.email)}</span><button data-act="logout">Salir</button></div></div>
-<dl class="stats" id="stats"><div><dt>Casos activos</dt><dd>${s.n}</dd></div><div><dt>Tareas pendientes</dt><dd>${s.p}</dd></div><div><dt>Casos al día</dt><dd>${s.ok}</dd></div></dl></div></header>`}
+function stripHTML(){const s=stats();return `<header class="strip"><div class="in"><div><h1>${T('title')}</h1>
+<div class="who"><span id="status" class="status ${statusCls}">${esc(statusText())}</span><span>${esc(user&&user.email)}</span>${LANGBTN()}<button data-act="logout">${T('logout')}</button></div></div>
+<dl class="stats" id="stats"><div><dt>${T('active')}</dt><dd>${s.n}</dd></div><div><dt>${T('pendTasks')}</dt><dd>${s.p}</dd></div><div><dt>${T('upToDate')}</dt><dd>${s.ok}</dd></div></dl></div></header>`}
 function card(c){const p=pend(c).length;
-  return `<a class="card" href="#caso-${esc(c.id)}"><b>${esc(c.name)}</b><span class="chip ${p?'':'ok'}">${p?'Pendiente':'Completo'}</span></a>`}
+  return `<a class="card" href="#caso-${esc(c.id)}"><b>${esc(c.name)}</b><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></a>`}
 function listCards(){
-  if(!loaded)return '<div class="empty">Cargando casos…</div>';
+  if(!loaded)return `<div class="empty">${T('loading')}</div>`;
   const qq=q.trim().toLowerCase();
   let cs=CASES.filter(c=>!qq||String(c.name).toLowerCase().includes(qq));
   cs=cs.filter(c=>filter==='arch'?c.archived:filter==='all'?true:!c.archived&&(filter==='pend'?pend(c).length>0:pend(c).length===0));
-  cs.sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
-  const msg={pend:'No hay casos con pendientes. Todo al día.',done:'Aún no hay casos completos.',arch:'No hay casos archivados.',all:'Todavía no hay casos. Crea el primero con "+ Nuevo caso".'}[filter];
-  return cs.length?cs.map(card).join(''):`<div class="empty">${qq?'Ningún cliente coincide con la búsqueda.':msg}</div>`}
+  cs.sort((a,b)=>String(a.name).localeCompare(String(b.name),lang));
+  const msg={pend:'ePend',done:'eDone',arch:'eArch',all:'eAll'}[filter];
+  return cs.length?cs.map(card).join(''):`<div class="empty">${qq?T('eNone'):T(msg)}</div>`}
 function listView(){
-  const F=[['pend','Con pendientes'],['done','Completos'],['arch','Archivados'],['all','Todos']];
-  return `<main class="band"><div class="in"><div class="tools"><input id="q" type="search" placeholder="Buscar cliente" value="${esc(q)}" aria-label="Buscar cliente">
-<div class="seg" role="group" aria-label="Filtro">${F.map(([k,l])=>`<button data-f="${k}" class="${filter===k?'on':''}">${l}</button>`).join('')}</div></div>
+  const F=[['pend','fPend'],['done','fDone'],['arch','fArch'],['all','fAll']];
+  return `<main class="band"><div class="in"><div class="tools"><input id="q" type="search" placeholder="${T('search')}" value="${esc(q)}" aria-label="${T('search')}">
+<div class="seg" role="group" aria-label="${T('filter')}">${F.map(([k,l])=>`<button data-f="${k}" class="${filter===k?'on':''}">${T(l)}</button>`).join('')}</div></div>
 <div class="grid" id="cards">${listCards()}</div>
-<div class="foot"><button data-act="backup">Descargar respaldo</button></div></div></main>`}
+<div class="foot"><button data-act="backup">${T('backup')}</button></div></div></main>`}
 function row(c,t,i){const done=isDone(c,t);
   if(t.groups){const ss=(c.items[t.k]||{}).subs||{},n=t.subs.filter(([s])=>ss[s]).length;
     return `<li class="row grp ${done?'done':''}"><span class="ck" aria-hidden="true">${CHECK}</span>
-<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(t.t)}</span><span class="when">${done?'Listo':n+' de '+t.subs.length}</span></div>
-<div class="grps">${t.groups.map(([g,l])=>`<fieldset class="gp"><legend>${g}</legend>${l.map(([s,x])=>`<label class="sub"><input type="checkbox" data-sub="${t.k}:${s}" ${ss[s]?'checked':''}> ${x}</label>`).join('')}</fieldset>`).join('')}</div></div></li>`}
-  return `<li class="row ${done?'done':''}"><button class="ck" data-k="${t.k}" aria-pressed="${done}" aria-label="${done?'Desmarcar':'Marcar'}: ${esc(t.t)}">${CHECK}</button>
-<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(t.t)}</span><span class="when">${done?'Listo':'Pendiente'}</span></div></div></li>`}
+<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):n+' '+T('of')+' '+t.subs.length}</span></div>
+<div class="grps">${t.groups.map(([g,l])=>`<fieldset class="gp"><legend>${esc(tx(g))}</legend>${l.map(([s,x])=>`<label class="sub"><input type="checkbox" data-sub="${t.k}:${s}" ${ss[s]?'checked':''}> ${esc(tx(x))}</label>`).join('')}</fieldset>`).join('')}</div></div></li>`}
+  return `<li class="row ${done?'done':''}"><button class="ck" data-k="${t.k}" aria-pressed="${done}" aria-label="${done?T('unmark'):T('mark')}: ${esc(tx(t.t))}">${CHECK}</button>
+<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):T('stPend')}</span></div></div></li>`}
 function detailView(c){
-  if(!c)return `<main class="band"><div class="detail"><a class="back" href="#">← Todos los casos</a><div class="empty">${loaded?'Este caso ya no existe.':'Cargando…'}</div></div></main>`;
+  if(!c)return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a><div class="empty">${loaded?T('gone'):T('loadingShort')}</div></div></main>`;
   const p=pend(c),d=TASKS.length-p.length;
-  return `<main class="band"><div class="detail"><a class="back" href="#">← Todos los casos</a>
-<div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">Accidente ${fmt(c.accident)} · Ingreso ${fmt(c.created)}${c.archived?' · Archivado':''}</p></div><div class="big"><b>${d}</b><span>de ${TASKS.length} hechas · ${p.length} pendientes</span></div></div>
+  return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a>
+<div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">${T('accident')} ${fmt(c.accident)} · ${T('intake')} ${fmt(c.created)}${c.archived?' · '+T('archived'):''}</p></div><div class="big"><b>${d}</b><span>${T('doneOf')(d,TASKS.length,p.length)}</span></div></div>
 <div class="meter"><i style="width:${Math.round(d/TASKS.length*100)}%"></i></div>
 <ol class="list">${TASKS.map((t,i)=>row(c,t,i)).join('')}</ol>
-<label class="gn">Notas del caso<textarea data-gen placeholder="Cualquier detalle del caso">${esc(c.notes)}</textarea></label>
-<div class="actions"><button data-act="copy">Copiar pendientes</button><button data-act="edit">Editar datos</button><button data-act="arch">${c.archived?'Reactivar':'Archivar'}</button><button data-act="del" class="danger">Eliminar</button></div></div></main>`}
+<label class="gn">${T('notes')}<textarea data-gen placeholder="${T('notesPh')}">${esc(c.notes)}</textarea></label>
+<div class="actions"><button data-act="copy">${T('copy')}</button><button data-act="edit">${T('edit')}</button><button data-act="arch">${c.archived?T('reactivate'):T('archive')}</button><button data-act="del" class="danger">${T('del')}</button></div></div></main>`}
 function byTaskView(){
   const a=active();
-  return `<main class="band"><div class="in"><div class="byhead"><p>Cada tarea con los clientes que todavía la tienen pendiente.</p><button data-act="copyall">Copiar resumen</button></div>
-${TASKS.map((t,i)=>{const cs=a.filter(c=>!isDone(c,t));return `<div class="trow"><div class="tl"><span class="n">${i+1}</span><b>${esc(t.t)}</b><span class="cnt ${cs.length?'p':''}">${cs.length?cs.length+(cs.length===1?' pendiente':' pendientes'):'Al día'}</span></div>
+  return `<main class="band"><div class="in"><div class="byhead"><p>${T('byTaskD')}</p><button data-act="copyall">${T('copyAll')}</button></div>
+${TASKS.map((t,i)=>{const cs=a.filter(c=>!isDone(c,t));return `<div class="trow"><div class="tl"><span class="n">${i+1}</span><b>${esc(tx(t.t))}</b><span class="cnt ${cs.length?'p':''}">${T('cnt')(cs.length)}</span></div>
 <div class="chips">${cs.map(c=>`<a class="chip" href="#caso-${esc(c.id)}">${esc(c.name)}</a>`).join('')}</div></div>`}).join('')}</div></main>`}
 function render(){
   if(view!=='app')return;
   const h=location.hash.slice(1);
   const tab=h==='pendientes'?'t':h.startsWith('caso-')?'d':'l';
-  $('#app').innerHTML=stripHTML()+`<nav class="tabs"><div class="in"><a href="#" class="${tab!=='t'?'on':''}">Casos</a><a href="#pendientes" class="${tab==='t'?'on':''}">Pendientes por tarea</a><span class="sp"></span><button class="primary" data-act="new">+ Nuevo caso</button></div></nav>`+
+  const a=document.activeElement,keep=a&&a.tagName==='TEXTAREA'?{v:a.value}:null;
+  $('#app').innerHTML=stripHTML()+`<nav class="tabs"><div class="in"><a href="#" class="${tab!=='t'?'on':''}">${T('cases')}</a><a href="#pendientes" class="${tab==='t'?'on':''}">${T('byTask')}</a><span class="sp"></span><button class="primary" data-act="new">${T('newCase')}</button></div></nav>`+
     (tab==='t'?byTaskView():tab==='d'?detailView(cur()):listView());
+  if(keep){const ta=$('[data-gen]');if(ta)ta.value=keep.v}
 }
 
 /* ---------- diálogos ---------- */
 function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';if(needRefresh){needRefresh=false;load(true)}}
 function openForm(c){
   const m=$('#modal');
-  m.innerHTML=`<form class="box" id="cf"><h3>${c?'Editar caso':'Nuevo caso'}</h3>
-<label>Nombre del cliente<input name="name" required value="${esc(c?c.name:'')}" autocomplete="off"></label>
-<label>Fecha del accidente<input name="accident" type="date" value="${esc(c?c.accident:'')}"></label>
-<label>Fecha de ingreso<input name="created" type="date" value="${esc(c?c.created:today())}"></label>
-<p class="err" id="ferr"></p><div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" type="submit">${c?'Guardar':'Crear caso'}</button></div></form>`;
+  m.innerHTML=`<form class="box" id="cf"><h3>${c?T('editT'):T('newT')}</h3>
+<label>${T('name')}<input name="name" required value="${esc(c?c.name:'')}" autocomplete="off"></label>
+<label>${T('accDate')}<input name="accident" type="date" value="${esc(c?c.accident:'')}"></label>
+<label>${T('inDate')}<input name="created" type="date" value="${esc(c?c.created:today())}"></label>
+<p class="err" id="ferr"></p><div class="actions"><button type="button" data-close>${T('cancel')}</button><button class="primary" type="submit">${c?T('save'):T('create')}</button></div></form>`;
   m.hidden=false;m.querySelector('input').focus();
   $('#cf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')||'').trim();
-    if(!name){$('#ferr').textContent='Escribe el nombre del cliente.';return}
-    const row={nombre:name,fecha_accidente:f.get('accident')||null,fecha_ingreso:f.get('created')||today()};
+    if(!name){$('#ferr').textContent=T('needName');return}
+    const r={nombre:name,fecha_accidente:f.get('accident')||null,fecha_ingreso:f.get('created')||today()};
     const b=e.target.querySelector('[type=submit]');b.disabled=true;
-    if(c){const {error}=await sb.from('casos').update(row).eq('id',c.id);b.disabled=false;
+    if(c){const {error}=await sb.from('casos').update(r).eq('id',c.id);b.disabled=false;
       if(error){$('#ferr').textContent=error.message;return}
-      c.name=name;c.accident=row.fecha_accidente||'';c.created=row.fecha_ingreso;closeModal();render();setStatus('Guardado')}
-    else{const {data,error}=await sb.from('casos').insert(row).select().single();b.disabled=false;
+      c.name=name;c.accident=r.fecha_accidente||'';c.created=r.fecha_ingreso;closeModal();render();setStatus('saved')}
+    else{const {data,error}=await sb.from('casos').insert(r).select().single();b.disabled=false;
       if(error){$('#ferr').textContent=error.message;return}
-      CASES.push(toApp(data));closeModal();location.hash='caso-'+data.id;setStatus('Caso creado')}});
+      CASES.push(toApp(data));closeModal();location.hash='caso-'+data.id;setStatus('created')}});
 }
 function confirmDel(c){
   const m=$('#modal');
-  m.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3>¿Eliminar este caso?</h3><p>Se borrará <b>${esc(c.name)}</b> con todo su checklist y no se puede deshacer. Si solo está cerrado, mejor archívalo.</p>
-<p class="err" id="derr"></p><div class="actions"><button data-close>Cancelar</button><button class="primary" data-delok>Eliminar</button></div></div>`;
+  m.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3>${T('delT')}</h3><p>${T('delD')(esc(c.name))}</p>
+<p class="err" id="derr"></p><div class="actions"><button data-close>${T('cancel')}</button><button class="primary" data-delok>${T('del')}</button></div></div>`;
   m.hidden=false;
   m.querySelector('[data-delok]').addEventListener('click',async ev=>{ev.target.disabled=true;
     const {error}=await sb.from('casos').delete().eq('id',c.id);
     if(error){ev.target.disabled=false;$('#derr').textContent=error.message;return}
-    CASES=CASES.filter(x=>x!==c);closeModal();location.hash='';render();setStatus('Caso eliminado')});
+    CASES=CASES.filter(x=>x!==c);closeModal();location.hash='';render();setStatus('deleted')});
 }
-function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>setStatus('Copiado al portapapeles'),()=>setStatus('No se pudo copiar','bad'))}catch(e){setStatus('No se pudo copiar','bad')}}
+function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>setStatus('copied'),()=>setStatus('noCopy','','bad'))}catch(e){setStatus('noCopy','','bad')}}
 
 /* ---------- eventos ---------- */
+function switchLang(){
+  lang=lang==='es'?'en':'es';document.documentElement.lang=lang;document.title=T('title');
+  try{localStorage.setItem('ck-lang',lang)}catch(e){}
+  if(view==='app')render();else if(view==='login')loginView();else if(view==='recovery')recoveryView();else if(view==='config')configView();
+}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 $('#app').addEventListener('click',e=>{
+  if(e.target.closest('[data-lang]')){switchLang();return}
   if(view!=='app')return;
   const f=e.target.closest('[data-f]');
   if(f){filter=f.dataset.f;try{sessionStorage.setItem('ck-filter',filter)}catch(x){}document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===f));$('#cards').innerHTML=listCards();return}
@@ -304,17 +359,17 @@ $('#app').addEventListener('click',e=>{
   else if(act==='logout')sb.auth.signOut();
   else if(act==='backup')backup();
   else if(act==='edit'&&c)openForm(c);
-  else if(act==='arch'&&c){c.archived=!c.archived;render();save(c,{archivado:c.archived},c.archived?'Caso archivado':'Caso reactivado')}
+  else if(act==='arch'&&c){c.archived=!c.archived;render();save(c,{archivado:c.archived},c.archived?'archivedMsg':'reactMsg')}
   else if(act==='del'&&c)confirmDel(c);
-  else if(act==='copy'&&c){const p=pend(c);copy(p.length?`Pendientes de ${c.name}:\n`+p.map(t=>'- '+t.t+miss(c,t)).join('\n'):`${c.name}: todo listo.`)}
-  else if(act==='copyall'){const a2=active();copy(TASKS.map(t=>{const cs=a2.filter(x=>!isDone(x,t));return cs.length?`${t.t}: ${cs.map(x=>x.name).join(', ')}`:''}).filter(Boolean).join('\n')||'Todo al día.')}
+  else if(act==='copy'&&c){const p=pend(c);copy(p.length?T('pendOf')(c.name)+'\n'+p.map(t=>'- '+tx(t.t)+miss(c,t)).join('\n'):T('allDone')(c.name))}
+  else if(act==='copyall'){const a2=active();copy(TASKS.map(t=>{const cs=a2.filter(x=>!isDone(x,t));return cs.length?`${tx(t.t)}: ${cs.map(x=>x.name).join(', ')}`:''}).filter(Boolean).join('\n')||T('allClear'))}
 });
 $('#app').addEventListener('change',e=>{
   if(view!=='app')return;
   const c=cur(),el=e.target;if(!c)return;
   if(el.dataset.sub){const [k,s]=el.dataset.sub.split(':'),t=TASKS.find(x=>x.k===k),it=item(c,k);
     it.subs=it.subs||{};it.subs[s]=el.checked;const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
-  if(el.hasAttribute('data-gen')){c.notes=el.value;save(c,{notas:c.notes},'Notas guardadas')}
+  if(el.hasAttribute('data-gen')){c.notes=el.value;save(c,{notas:c.notes},'notesSaved')}
 });
 $('#app').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#cards').innerHTML=listCards()}});
 $('#app').addEventListener('focusout',e=>{if(needRefresh&&e.target.matches('textarea')){needRefresh=false;setTimeout(()=>load(true),300)}});
@@ -324,9 +379,10 @@ addEventListener('hashchange',()=>{if(recovery)return;render();scrollTo(0,0)});
 function route(){
   if(recovery){view='recovery';recoveryView();return}
   if(!user){view='login';CASES=[];loaded=false;loginView();return}
-  if(view!=='app'){view='app';statusTxt='Conectado';render();load();
+  if(view!=='app'){view='app';setStatus('connected');render();load();
     if(!chan)chan=sb.channel('casos-cambios').on('postgres_changes',{event:'*',schema:'public',table:'casos'},()=>{if(view==='app')scheduleRefresh()}).subscribe()}
 }
+document.documentElement.lang=lang;document.title=T('title');
 if(/PEGA_AQUI/.test(SUPABASE_URL+SUPABASE_KEY)||!window.supabase){view='config';configView()}
 else{
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
