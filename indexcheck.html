@@ -106,7 +106,6 @@ code{background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anyw
 .box .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .ask{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:4px 0 4px 30px;font-size:15px}
 .ask button{min-height:40px}.ask .link{min-height:40px}
-.askoff{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 @media(max-width:600px){.ask{margin-left:0}}
 </style>
 </head>
@@ -154,7 +153,7 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  connected:'Conectado',saving:'Guardando…',saved:'Guardado',notSaved:'No se guardó: ',loadErr:'No se pudieron cargar los casos: ',notesSaved:'Notas guardadas',
  created:'Caso creado',deleted:'Caso eliminado',archivedMsg:'Caso archivado',reactMsg:'Caso reactivado',copied:'Copiado al portapapeles',noCopy:'No se pudo copiar',
  pendOf:n=>`Pendientes de ${n}:`,allDone:n=>`${n}: todo listo.`,allClear:'Todo al día.',mark:'Marcar',unmark:'Desmarcar',filter:'Filtro',
- askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'Este caso no tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas'},
+ askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'No tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas'},
 en:{title:'Case checklist',signin:'Sign in with your email and password.',email:'Email',pw:'Password',enter:'Sign in',forgot:'Forgot my password',
  badlogin:'Wrong email or password.',needEmail:'Type your email first.',resetSent:'If the email exists, a link to set a new password was sent.',
  newPwT:'New password',newPwD:'Type the password you will use from now on.',newPw:'New password',savePw:'Save password',
@@ -171,7 +170,7 @@ en:{title:'Case checklist',signin:'Sign in with your email and password.',email:
  connected:'Connected',saving:'Saving…',saved:'Saved',notSaved:'Not saved: ',loadErr:'Could not load cases: ',notesSaved:'Notes saved',
  created:'Case created',deleted:'Case deleted',archivedMsg:'Case archived',reactMsg:'Case reactivated',copied:'Copied to clipboard',noCopy:'Could not copy',
  pendOf:n=>`Pending for ${n}:`,allDone:n=>`${n}: all done.`,allClear:'All up to date.',mark:'Check',unmark:'Uncheck',filter:'Filter',
- askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'This case has no medical bills.',change:'Change answer',missAsk:'still need to ask about bills'}};
+ askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'No medical bills.',change:'Change answer',missAsk:'still need to ask about bills'}};
 
 let lang='es';
 try{const s=localStorage.getItem('ck-lang');if(s==='es'||s==='en')lang=s}catch(e){}
@@ -191,7 +190,6 @@ let statusKey='',statusRaw='',statusCls='',q='',filter='pend';
 try{filter=sessionStorage.getItem('ck-filter')||'pend'}catch(e){}
 
 const toApp=r=>({id:r.id,name:r.nombre,accident:r.fecha_accidente||'',created:r.fecha_ingreso||'',archived:!!r.archivado,notes:r.notas||'',items:r.items||{}});
-const applies=(c,t)=>!(t.ask&&(c.items[t.k]||{}).has===false);
 const isDone=(c,t)=>{const it=c.items[t.k]||{};if(t.ask)return it.has===false||(it.has===true&&!!it.done);return t.subs?t.subs.every(([s])=>it.subs&&it.subs[s]):!!it.done};
 const pend=c=>TASKS.filter(t=>!isDone(c,t));
 const miss=(c,t)=>{if(t.ask)return (c.items[t.k]||{}).has===undefined?' ('+T('missAsk')+')':'';if(!t.groups)return '';const ss=(c.items[t.k]||{}).subs||{};return ': '+t.groups.map(([g,l])=>{const m=l.filter(([s])=>!ss[s]).map(x=>tx(x[1]));return m.length?tx(g)+' ('+m.join(', ')+')':''}).filter(Boolean).join('; ')};
@@ -283,6 +281,9 @@ function listView(){
 <div class="foot"><button data-act="backup">${T('backup')}</button></div></div></main>`}
 function row(c,t,i){const done=isDone(c,t);
   if(t.ask){const it=c.items[t.k]||{};
+    if(it.has===false)return `<li class="row grp done"><span class="ck" aria-hidden="true">${CHECK}</span>
+<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${T('ready')}</span></div>
+<div class="ask meta"><span>${T('noBills')}</span><button type="button" class="link" data-ask="${t.k}:reset">${T('change')}</button></div></div></li>`;
     if(it.has!==true)return `<li class="row grp"><span class="ck" aria-hidden="true">${CHECK}</span>
 <div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${T('stPend')}</span></div>
 <div class="ask"><span>${T('askQ')}</span><button data-ask="${t.k}:yes">${T('yes')}</button><button data-ask="${t.k}:no">${T('no')}</button></div></div></li>`;
@@ -297,13 +298,11 @@ function row(c,t,i){const done=isDone(c,t);
 <div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):T('stPend')}</span></div></div></li>`}
 function detailView(c){
   if(!c)return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a><div class="empty">${loaded?T('gone'):T('loadingShort')}</div></div></main>`;
-  const ts=TASKS.filter(t=>applies(c,t)),off=TASKS.filter(t=>!applies(c,t)),p=pend(c),d=ts.length-p.length;
+  const ts=TASKS,p=pend(c),d=ts.length-p.length;
   return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a>
 <div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">${T('accident')} ${fmt(c.accident)} · ${T('intake')} ${fmt(c.created)}${c.archived?' · '+T('archived'):''}</p></div><div class="big"><b>${d}</b><span>${T('doneOf')(d,ts.length,p.length)}</span></div></div>
 <div class="meter"><i style="width:${Math.round(d/ts.length*100)}%"></i></div>
-<ol class="list">${ts.map((t,i)=>row(c,t,i)).join('')}</ol>
-${off.map(t=>`<p class="meta askoff"><span>${T('noBills')}</span><button type="button" class="link" data-ask="${t.k}:reset">${T('change')}</button></p>`).join('')}
-<label class="gn">${T('notes')}<textarea data-gen placeholder="${T('notesPh')}">${esc(c.notes)}</textarea></label>
+<ol class="list">${ts.map((t,i)=>row(c,t,i)).join('')}</ol><label class="gn">${T('notes')}<textarea data-gen placeholder="${T('notesPh')}">${esc(c.notes)}</textarea></label>
 <div class="actions"><button data-act="copy">${T('copy')}</button><button data-act="edit">${T('edit')}</button><button data-act="arch">${c.archived?T('reactivate'):T('archive')}</button><button data-act="del" class="danger">${T('del')}</button></div></div></main>`}
 function byTaskView(){
   const a=active();
