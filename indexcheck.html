@@ -123,13 +123,12 @@ const TASKS=[
 {k:'telefono',t:L('Registrar el teléfono del cliente (cel)',"Register client's phone (cell)")},
 {k:'ramon',t:L('Enviar contacto a Ramón','Send contact to Ramón')},
 {k:'claims',t:L('Make a claims','Make claims'),groups:[
-  [L('A) Cliente','A) Client'),[['a_pip',L('P.I.P','P.I.P')],['a_ajustador',L('Ajustador','Adjuster')],['a_limite',L('Límite P.I.P','P.I.P limit')],['a_rc',L('Enviado PIP a RC Medical','PIP sent to RC Medical')],['a_pago',L('Recibimos información del pago P.I.P','P.I.P payment info received')]]],
+  [L('A) Cliente','A) Client'),[['a_pip',L('P.I.P','P.I.P')],['a_ajustador',L('Ajustador','Adjuster')],['a_limite',L('Límite P.I.P','P.I.P limit')],['a_rc',L('Enviado P.I.P a Proveedor Médico','P.I.P sent to medical provider')],['a_pago',L('Recibimos información del pago P.I.P','P.I.P payment info received')]]],
   [L('B) Otro driver','B) Other driver'),[['b_ajustador',L('Ajustador','Adjuster')],['b_limites',L('Límites','Limits')],['b_resp',L('Aceptación de responsabilidad','Liability accepted')]]]]},
 {k:'loas',t:L('Enviar LOAs','Send LOAs')},
 {k:'policia',t:L('Solicitud de reporte de policía','Police report request')},
 {k:'mapa',t:L('Mapa del accidente','Accident map')},
 {k:'audio',t:L('Redactar el accidente con el audio','Write up the accident from the audio')},
-{k:'limites',t:L('Solicitud de límites','Limits request')},
 {k:'master',t:L('Alimentar el máster','Update the master')}];
 TASKS.forEach(t=>{if(t.groups)t.subs=t.groups.flatMap(g=>g[1])});
 
