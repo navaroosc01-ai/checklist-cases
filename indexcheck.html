@@ -250,12 +250,16 @@ function gate(inner){$('#app').innerHTML=`<div class="gate">${inner}</div>`}
 function configView(){gate(`<div class="box"><div class="top"><h2>${T('cfgT')}</h2>${LANGBTN()}</div><p>${T('cfgD')}</p></div>`)}
 function loginView(){
   const prev=$('#lf'),em=prev?prev.elements.email.value:'';
-  gate(`<form class="box" id="lf"><div class="top"><h2>${T('title')}</h2>${LANGBTN()}</div><p>${T('signin')}</p>
-<label>${T('email')}<input name="email" type="email" autocomplete="username" required value="${esc(em)}"></label>
-<label>${T('pw')}<input name="pw" type="password" autocomplete="current-password" required></label>
+  gate(`<form class="box" id="lf" autocomplete="off"><div class="top"><h2>${T('title')}</h2>${LANGBTN()}</div><p>${T('signin')}</p>
+<label>${T('email')}<input name="email" type="email" autocomplete="off" readonly required value="${esc(em)}"></label>
+<label>${T('pw')}<input name="pw" type="password" autocomplete="off" readonly required></label>
 <p class="err" id="lerr"></p><p class="msg" id="lmsg"></p>
 <div class="actions" style="justify-content:space-between"><button type="button" class="link" id="forgot">${T('forgot')}</button><button class="primary" type="submit">${T('enter')}</button></div></form>`);
-  const f=$('#lf');if(!em)f.elements.email.focus();
+  const f=$('#lf');
+  /* Campos vacíos al entrar: el navegador no puede rellenarlos solo */
+  f.querySelectorAll('input').forEach(i=>{const on=()=>i.removeAttribute('readonly');i.addEventListener('focus',on);i.addEventListener('pointerdown',on)});
+  const wipe=()=>{if(!f.isConnected||f.contains(document.activeElement))return;if(!em)f.elements.email.value='';f.elements.pw.value=''};
+  setTimeout(wipe,150);setTimeout(wipe,800);
   f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;$('#lerr').textContent='';
     const {error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});
     b.disabled=false;if(error)$('#lerr').textContent=/invalid/i.test(error.message)?T('badlogin'):error.message});
