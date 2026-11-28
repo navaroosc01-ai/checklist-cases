@@ -107,6 +107,11 @@ code{background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anyw
 .ask{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:4px 0 4px 30px;font-size:15px}
 .ask button{min-height:40px}.ask .link{min-height:40px}
 @media(max-width:600px){.ask{margin-left:0}}
+select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;min-height:46px;width:100%}
+.sortbar{align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);flex:1 1 170px}
+.tools .fld input{width:100%;flex:none}
+.cn{display:flex;flex-direction:column;gap:2px}.cd{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -143,7 +148,7 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  cfgT:'Falta conectar Supabase',cfgD:'Pega tu Project URL y tu publishable key en las líneas de CONFIGURACIÓN al inicio del script.',
  logout:'Salir',active:'Casos activos',pendTasks:'Tareas pendientes',upToDate:'Casos al día',cases:'Casos',byTask:'Pendientes por tarea',newCase:'+ Nuevo caso',
  search:'Buscar cliente',fPend:'Con pendientes',fDone:'Completos',fArch:'Archivados',fAll:'Todos',backup:'Descargar respaldo',loading:'Cargando casos…',
- eNone:'Ningún cliente coincide con la búsqueda.',ePend:'No hay casos con pendientes. Todo al día.',eDone:'Aún no hay casos completos.',eArch:'No hay casos archivados.',eAll:'Todavía no hay casos. Crea el primero con "+ Nuevo caso".',
+ eNone:'Ningún caso coincide con la búsqueda o las fechas.',sortL:'Ordenar',sName:'Nombre A-Z',sDesc:'Firma más reciente',sAsc:'Firma más antigua',from:'Firma desde',to:'Firma hasta',clear:'Limpiar fechas',ePend:'No hay casos con pendientes. Todo al día.',eDone:'Aún no hay casos completos.',eArch:'No hay casos archivados.',eAll:'Todavía no hay casos. Crea el primero con "+ Nuevo caso".',
  stPend:'Pendiente',stDone:'Completo',ready:'Listo',of:'de',back:'← Todos los casos',gone:'Este caso ya no existe.',loadingShort:'Cargando…',
  accident:'Accidente',intake:'Firma',archived:'Archivado',doneOf:(d,n,p)=>`de ${n} hechas · ${p} pendientes`,
  notes:'Notas del caso',notesPh:'Cualquier detalle del caso',copy:'Copiar pendientes',edit:'Editar datos',archive:'Archivar',reactivate:'Reactivar',del:'Eliminar',
@@ -160,7 +165,7 @@ en:{title:'Case checklist',signin:'Sign in with your email and password.',email:
  cfgT:'Supabase is not connected',cfgD:'Paste your Project URL and publishable key in the CONFIG lines at the top of the script.',
  logout:'Sign out',active:'Active cases',pendTasks:'Pending tasks',upToDate:'Cases up to date',cases:'Cases',byTask:'Pending by task',newCase:'+ New case',
  search:'Search client',fPend:'With pending',fDone:'Complete',fArch:'Archived',fAll:'All',backup:'Download backup',loading:'Loading cases…',
- eNone:'No client matches the search.',ePend:'No cases with pending items. All up to date.',eDone:'No complete cases yet.',eArch:'No archived cases.',eAll:'No cases yet. Create the first one with "+ New case".',
+ eNone:'No case matches the search or dates.',sortL:'Sort',sName:'Name A-Z',sDesc:'Newest signed',sAsc:'Oldest signed',from:'Signed from',to:'Signed to',clear:'Clear dates',ePend:'No cases with pending items. All up to date.',eDone:'No complete cases yet.',eArch:'No archived cases.',eAll:'No cases yet. Create the first one with "+ New case".',
  stPend:'Pending',stDone:'Complete',ready:'Done',of:'of',back:'← All cases',gone:'This case no longer exists.',loadingShort:'Loading…',
  accident:'Accident',intake:'Signed',archived:'Archived',doneOf:(d,n,p)=>`of ${n} done · ${p} pending`,
  notes:'Case notes',notesPh:'Any detail about the case',copy:'Copy pending',edit:'Edit details',archive:'Archive',reactivate:'Reactivate',del:'Delete',
@@ -188,6 +193,9 @@ const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-lineca
 let sb=null,chan=null,user=null,view='boot',recovery=false,CASES=[],loaded=false,pending=0,needRefresh=false,rt=null;
 let statusKey='',statusRaw='',statusCls='',q='',filter='pend';
 try{filter=sessionStorage.getItem('ck-filter')||'pend'}catch(e){}
+let sortBy='name',dFrom='',dTo='';
+try{sortBy=sessionStorage.getItem('ck-sort')||'name';dFrom=sessionStorage.getItem('ck-from')||'';dTo=sessionStorage.getItem('ck-to')||''}catch(e){}
+function saveList(){try{sessionStorage.setItem('ck-sort',sortBy);sessionStorage.setItem('ck-from',dFrom);sessionStorage.setItem('ck-to',dTo)}catch(e){}}
 
 const toApp=r=>({id:r.id,name:r.nombre,accident:r.fecha_accidente||'',created:r.fecha_ingreso||'',archived:!!r.archivado,notes:r.notas||'',items:r.items||{}});
 const isDone=(c,t)=>{const it=c.items[t.k]||{};if(t.ask)return it.has===false||(it.has===true&&!!it.done);return t.subs?t.subs.every(([s])=>it.subs&&it.subs[s]):!!it.done};
@@ -207,7 +215,7 @@ async function load(soft){
   if(error){setStatus('loadErr',error.message,'bad');if(!soft)render();return}
   CASES=data.map(toApp);loaded=true;
   const a=document.activeElement;
-  if(soft&&a&&a.id==='q'){const el=$('#cards');if(el)el.innerHTML=listCards();renderStats()}else render();
+  if(soft&&a&&['q','sort','from','to'].includes(a.id)){const el=$('#cards');if(el)el.innerHTML=listCards();renderStats()}else render();
 }
 async function save(c,fields,okKey){
   pending++;setStatus('saving');
@@ -264,19 +272,26 @@ function stripHTML(){const s=stats();return `<header class="strip"><div class="i
 <div class="who"><span id="status" class="status ${statusCls}">${esc(statusText())}</span><span>${esc(user&&user.email)}</span>${LANGBTN()}<button data-act="logout">${T('logout')}</button></div></div>
 <dl class="stats" id="stats"><div><dt>${T('active')}</dt><dd>${s.n}</dd></div><div><dt>${T('pendTasks')}</dt><dd>${s.p}</dd></div><div><dt>${T('upToDate')}</dt><dd>${s.ok}</dd></div></dl></div></header>`}
 function card(c){const p=pend(c).length;
-  return `<a class="card" href="#caso-${esc(c.id)}"><b>${esc(c.name)}</b><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></a>`}
+  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}</span></span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></a>`}
 function listCards(){
   if(!loaded)return `<div class="empty">${T('loading')}</div>`;
   const qq=q.trim().toLowerCase();
   let cs=CASES.filter(c=>!qq||String(c.name).toLowerCase().includes(qq));
   cs=cs.filter(c=>filter==='arch'?c.archived:filter==='all'?true:!c.archived&&(filter==='pend'?pend(c).length>0:pend(c).length===0));
-  cs.sort((a,b)=>String(a.name).localeCompare(String(b.name),lang));
+  let f1=dFrom,f2=dTo;if(f1&&f2&&f1>f2)[f1,f2]=[f2,f1];
+  cs=cs.filter(c=>(!f1||(c.created&&c.created>=f1))&&(!f2||(c.created&&c.created<=f2)));
+  const byName=(a,b)=>String(a.name).localeCompare(String(b.name),lang);
+  cs.sort(sortBy==='name'?byName:(a,b)=>{const x=a.created||'',y=b.created||'';if(x===y)return byName(a,b);if(!x)return 1;if(!y)return -1;return (x<y?-1:1)*(sortBy==='asc'?1:-1)});
   const msg={pend:'ePend',done:'eDone',arch:'eArch',all:'eAll'}[filter];
-  return cs.length?cs.map(card).join(''):`<div class="empty">${qq?T('eNone'):T(msg)}</div>`}
+  return cs.length?cs.map(card).join(''):`<div class="empty">${qq||f1||f2?T('eNone'):T(msg)}</div>`}
 function listView(){
   const F=[['pend','fPend'],['done','fDone'],['arch','fArch'],['all','fAll']];
   return `<main class="band"><div class="in"><div class="tools"><input id="q" type="search" placeholder="${T('search')}" value="${esc(q)}" aria-label="${T('search')}">
 <div class="seg" role="group" aria-label="${T('filter')}">${F.map(([k,l])=>`<button data-f="${k}" class="${filter===k?'on':''}">${T(l)}</button>`).join('')}</div></div>
+<div class="tools sortbar"><label class="fld">${T('sortL')}<select id="sort">${[['name','sName'],['desc','sDesc'],['asc','sAsc']].map(([k,l])=>`<option value="${k}" ${sortBy===k?'selected':''}>${T(l)}</option>`).join('')}</select></label>
+<label class="fld">${T('from')}<input id="from" type="date" value="${esc(dFrom)}"></label>
+<label class="fld">${T('to')}<input id="to" type="date" value="${esc(dTo)}"></label>
+<button type="button" data-act="clrdates" ${dFrom||dTo?'':'hidden'}>${T('clear')}</button></div>
 <div class="grid" id="cards">${listCards()}</div>
 <div class="foot"><button data-act="backup">${T('backup')}</button></div></div></main>`}
 function row(c,t,i){const done=isDone(c,t);
@@ -375,6 +390,7 @@ $('#app').addEventListener('click',e=>{
   if(act==='new')openForm(null);
   else if(act==='logout')sb.auth.signOut();
   else if(act==='backup')backup();
+  else if(act==='clrdates'){dFrom='';dTo='';saveList();render()}
   else if(act==='edit'&&c)openForm(c);
   else if(act==='arch'&&c){c.archived=!c.archived;render();save(c,{archivado:c.archived},c.archived?'archivedMsg':'reactMsg')}
   else if(act==='del'&&c)confirmDel(c);
@@ -389,6 +405,10 @@ $('#app').addEventListener('change',e=>{
   if(el.hasAttribute('data-gen')){c.notes=el.value;save(c,{notas:c.notes},'notesSaved')}
 });
 $('#app').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#cards').innerHTML=listCards()}});
+function listCtl(e){const id=e.target.id;if(view!=='app'||!['sort','from','to'].includes(id))return;
+  const v=e.target.value;if(id==='sort')sortBy=v;else if(id==='from')dFrom=v;else dTo=v;saveList();
+  const el=$('#cards');if(el)el.innerHTML=listCards();const cb=$('[data-act=clrdates]');if(cb)cb.hidden=!(dFrom||dTo)}
+$('#app').addEventListener('input',listCtl);$('#app').addEventListener('change',listCtl);
 $('#app').addEventListener('focusout',e=>{if(needRefresh&&e.target.matches('textarea')){needRefresh=false;setTimeout(()=>load(true),300)}});
 addEventListener('hashchange',()=>{if(recovery)return;render();scrollTo(0,0)});
 
