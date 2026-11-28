@@ -11,7 +11,8 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--muted:light-dark(#555d70,#9ba4be);
 --zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d3daf0,#263056);--co:light-dark(#1240e0,#6f8cff);
---strip:light-dark(#1240e0,#0f2c9e);--pend:light-dark(#d23a2b,#ff7666);--pendbg:light-dark(#fdecea,#3a1714);--card:light-dark(#ffffff,#0f1426);--onco:light-dark(#ffffff,#0a0d18)}
+--strip:light-dark(#1240e0,#0f2c9e);--pend:light-dark(#d23a2b,#ff7666);--pendbg:light-dark(#fdecea,#3a1714);--card:light-dark(#ffffff,#0f1426);--onco:light-dark(#ffffff,#0a0d18);
+--prog:light-dark(#d9a000,#f2c94c);--full:light-dark(#1e9e4f,#4cd07d)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
@@ -112,6 +113,12 @@ select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border
 .fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);flex:1 1 170px}
 .tools .fld input{width:100%;flex:none}
 .cn{display:flex;flex-direction:column;gap:2px}.cd{font-size:13px;color:var(--muted)}
+.card{flex-wrap:wrap}
+.prog{flex:1 0 100%;display:flex;align-items:center;gap:10px}
+.pbar{flex:1;height:8px;background:var(--zone);border-radius:9px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--prog);border-radius:9px;transition:width .3s,background-color .3s}
+.pbar.full i{background:var(--full)}
+.pn{font-size:12px;font-weight:600;color:var(--muted);min-width:38px;text-align:right}
 </style>
 </head>
 <body>
@@ -271,8 +278,9 @@ function renderStats(){const s=stats(),dd=document.querySelectorAll('#stats dd')
 function stripHTML(){const s=stats();return `<header class="strip"><div class="in"><div><h1>${T('title')}</h1>
 <div class="who"><span id="status" class="status ${statusCls}">${esc(statusText())}</span><span>${esc(user&&user.email)}</span>${LANGBTN()}<button data-act="logout">${T('logout')}</button></div></div>
 <dl class="stats" id="stats"><div><dt>${T('active')}</dt><dd>${s.n}</dd></div><div><dt>${T('pendTasks')}</dt><dd>${s.p}</dd></div><div><dt>${T('upToDate')}</dt><dd>${s.ok}</dd></div></dl></div></header>`}
-function card(c){const p=pend(c).length;
-  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}</span></span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></a>`}
+function card(c){const p=pend(c).length,n=TASKS.length,d=n-p,pc=Math.round(d/n*100);
+  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}</span></span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span>
+<span class="prog"><span class="pbar ${p?'':'full'}" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-label="${d} ${T('of')} ${n}"><i style="width:${pc}%"></i></span><span class="pn">${d}/${n}</span></span></a>`}
 function listCards(){
   if(!loaded)return `<div class="empty">${T('loading')}</div>`;
   const qq=q.trim().toLowerCase();
