@@ -165,7 +165,7 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  connected:'Conectado',saving:'Guardando…',saved:'Guardado',notSaved:'No se guardó: ',loadErr:'No se pudieron cargar los casos: ',notesSaved:'Notas guardadas',
  created:'Caso creado',deleted:'Caso eliminado',archivedMsg:'Caso archivado',reactMsg:'Caso reactivado',copied:'Copiado al portapapeles',noCopy:'No se pudo copiar',
  pendOf:n=>`Pendientes de ${n}:`,allDone:n=>`${n}: todo listo.`,allClear:'Todo al día.',mark:'Marcar',unmark:'Desmarcar',filter:'Filtro',
- askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'No tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas'},
+ askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'No tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas',noPerm:'Solo el manager puede eliminar casos.'},
 en:{title:'Case checklist',signin:'Sign in with your email and password.',email:'Email',pw:'Password',enter:'Sign in',forgot:'Forgot my password',
  badlogin:'Wrong email or password.',needEmail:'Type your email first.',resetSent:'If the email exists, a link to set a new password was sent.',
  newPwT:'New password',newPwD:'Type the password you will use from now on.',newPw:'New password',savePw:'Save password',
@@ -182,7 +182,7 @@ en:{title:'Case checklist',signin:'Sign in with your email and password.',email:
  connected:'Connected',saving:'Saving…',saved:'Saved',notSaved:'Not saved: ',loadErr:'Could not load cases: ',notesSaved:'Notes saved',
  created:'Case created',deleted:'Case deleted',archivedMsg:'Case archived',reactMsg:'Case reactivated',copied:'Copied to clipboard',noCopy:'Could not copy',
  pendOf:n=>`Pending for ${n}:`,allDone:n=>`${n}: all done.`,allClear:'All up to date.',mark:'Check',unmark:'Uncheck',filter:'Filter',
- askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'No medical bills.',change:'Change answer',missAsk:'still need to ask about bills'}};
+ askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'No medical bills.',change:'Change answer',missAsk:'still need to ask about bills',noPerm:'Only the manager can delete cases.'}};
 
 let lang='es';
 try{const s=localStorage.getItem('ck-lang');if(s==='es'||s==='en')lang=s}catch(e){}
@@ -197,6 +197,7 @@ const fmt=d=>{if(!d)return '—';const p=String(d).split('-');if(p.length<3)retu
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+let isMgr=false;
 let sb=null,chan=null,user=null,view='boot',recovery=false,CASES=[],loaded=false,pending=0,needRefresh=false,rt=null;
 let statusKey='',statusRaw='',statusCls='',q='',filter='pend';
 try{filter=sessionStorage.getItem('ck-filter')||'pend'}catch(e){}
@@ -326,7 +327,7 @@ function detailView(c){
 <div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">${T('accident')} ${fmt(c.accident)} · ${T('intake')} ${fmt(c.created)}${c.archived?' · '+T('archived'):''}</p></div><div class="big"><b>${d}</b><span>${T('doneOf')(d,ts.length,p.length)}</span></div></div>
 <div class="meter"><i style="width:${Math.round(d/ts.length*100)}%"></i></div>
 <ol class="list">${ts.map((t,i)=>row(c,t,i)).join('')}</ol><label class="gn">${T('notes')}<textarea data-gen placeholder="${T('notesPh')}">${esc(c.notes)}</textarea></label>
-<div class="actions"><button data-act="copy">${T('copy')}</button><button data-act="edit">${T('edit')}</button><button data-act="arch">${c.archived?T('reactivate'):T('archive')}</button><button data-act="del" class="danger">${T('del')}</button></div></div></main>`}
+<div class="actions"><button data-act="copy">${T('copy')}</button><button data-act="edit">${T('edit')}</button><button data-act="arch">${c.archived?T('reactivate'):T('archive')}</button>${isMgr?`<button data-act="del" class="danger">${T('del')}</button>`:''}</div></div></main>`}
 function byTaskView(){
   const a=active();
   return `<main class="band"><div class="in"><div class="byhead"><p>${T('byTaskD')}</p><button data-act="copyall">${T('copyAll')}</button></div>
@@ -369,8 +370,9 @@ function confirmDel(c){
 <p class="err" id="derr"></p><div class="actions"><button data-close>${T('cancel')}</button><button class="primary" data-delok>${T('del')}</button></div></div>`;
   m.hidden=false;
   m.querySelector('[data-delok]').addEventListener('click',async ev=>{ev.target.disabled=true;
-    const {error}=await sb.from('casos').delete().eq('id',c.id);
+    const {data,error}=await sb.from('casos').delete().eq('id',c.id).select('id');
     if(error){ev.target.disabled=false;$('#derr').textContent=error.message;return}
+    if(!data||!data.length){ev.target.disabled=false;$('#derr').textContent=T('noPerm');return}
     CASES=CASES.filter(x=>x!==c);closeModal();location.hash='';render();setStatus('deleted')});
 }
 function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>setStatus('copied'),()=>setStatus('noCopy','','bad'))}catch(e){setStatus('noCopy','','bad')}}
@@ -401,7 +403,7 @@ $('#app').addEventListener('click',e=>{
   else if(act==='clrdates'){dFrom='';dTo='';saveList();render()}
   else if(act==='edit'&&c)openForm(c);
   else if(act==='arch'&&c){c.archived=!c.archived;render();save(c,{archivado:c.archived},c.archived?'archivedMsg':'reactMsg')}
-  else if(act==='del'&&c)confirmDel(c);
+  else if(act==='del'&&c&&isMgr)confirmDel(c);
   else if(act==='copy'&&c){const p=pend(c);copy(p.length?T('pendOf')(c.name)+'\n'+p.map(t=>'- '+tx(t.t)+miss(c,t)).join('\n'):T('allDone')(c.name))}
   else if(act==='copyall'){const a2=active();copy(TASKS.map(t=>{const cs=a2.filter(x=>!isDone(x,t));return cs.length?`${tx(t.t)}: ${cs.map(x=>x.name).join(', ')}`:''}).filter(Boolean).join('\n')||T('allClear'))}
 });
@@ -424,7 +426,8 @@ addEventListener('hashchange',()=>{if(recovery)return;render();scrollTo(0,0)});
 function route(){
   if(recovery){view='recovery';recoveryView();return}
   if(!user){view='login';CASES=[];loaded=false;loginView();return}
-  if(view!=='app'){view='app';setStatus('connected');render();load();
+  if(view!=='app'){view='app';isMgr=false;setStatus('connected');render();load();
+    sb.rpc('es_manager').then(({data})=>{isMgr=data===true;render()},()=>{});
     if(!chan)chan=sb.channel('casos-cambios').on('postgres_changes',{event:'*',schema:'public',table:'casos'},()=>{if(view==='app')scheduleRefresh()}).subscribe()}
 }
 document.documentElement.lang=lang;document.title=T('title');
@@ -434,7 +437,7 @@ else{
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY')recovery=true;
     const was=user&&user.id;user=session?session.user:null;
-    if(ev==='SIGNED_OUT'){view='login';if(chan){sb.removeChannel(chan);chan=null}}
+    if(ev==='SIGNED_OUT'){view='login';isMgr=false;if(chan){sb.removeChannel(chan);chan=null}}
     if(!was||!user||ev==='PASSWORD_RECOVERY')setTimeout(route,0);
   });
 }
