@@ -119,6 +119,10 @@ select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border
 .pbar i{display:block;height:100%;background:var(--prog);border-radius:9px;transition:width .3s,background-color .3s}
 .pbar.full i{background:var(--full)}
 .pn{font-size:12px;font-weight:600;color:var(--muted);min-width:38px;text-align:right}
+.gp .gq{margin:6px 0 4px}
+.gp.gok{border-color:var(--co)}
+.hint{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
+input:disabled{opacity:.65;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -139,8 +143,10 @@ const TASKS=[
 {k:'ramon',t:L('Enviar contacto a Ramón','Send contact to Ramón')},
 {k:'bills',t:L('Bills médico / hospital','Medical / hospital bills'),ask:true},
 {k:'claims',t:L('Make a claims','Make claims'),groups:[
-  [L('A) Cliente','A) Client'),[['a_pip',L('P.I.P','P.I.P')],['a_ajustador',L('Ajustador','Adjuster')],['a_limite',L('Límite P.I.P','P.I.P limit')],['a_rc',L('Enviado P.I.P a Proveedor Médico','P.I.P sent to medical provider')],['a_pago',L('Recibimos información del pago P.I.P','P.I.P payment info received')]]],
-  [L('B) Otro driver','B) Other driver'),[['b_ajustador',L('Ajustador','Adjuster')],['b_limites',L('Límites','Limits')],['b_resp',L('Aceptación de responsabilidad','Liability accepted')]]]]},
+  [L('A) Cliente','A) Client'),[['a_pip',L('P.I.P','P.I.P')],['a_ajustador',L('Ajustador','Adjuster')],['a_limite',L('Límite P.I.P','P.I.P limit')],['a_rc',L('Enviado P.I.P a Proveedor Médico','P.I.P sent to medical provider')],['a_pago',L('Recibimos información del pago P.I.P','P.I.P payment info received')]],
+   'a',L('¿El cliente tiene seguro?','Does the client have insurance?'),L('El cliente no tiene seguro.','The client has no insurance.'),L('El cliente sí tiene seguro.','The client has insurance.')],
+  [L('B) Otro driver','B) Other driver'),[['b_ajustador',L('Ajustador','Adjuster')],['b_limites',L('Límites','Limits')],['b_resp',L('Aceptación de responsabilidad','Liability accepted')]],
+   'b',L('¿El otro driver tiene seguro?','Does the other driver have insurance?'),L('El otro driver no tiene seguro.','The other driver has no insurance.'),L('El otro driver sí tiene seguro.','The other driver has insurance.')]]},
 {k:'loas',t:L('Enviar LOAs','Send LOAs')},
 {k:'policia',t:L('Solicitud de reporte de policía','Police report request')},
 {k:'mapa',t:L('Mapa del accidente','Accident map')},
@@ -165,7 +171,8 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  connected:'Conectado',saving:'Guardando…',saved:'Guardado',notSaved:'No se guardó: ',loadErr:'No se pudieron cargar los casos: ',notesSaved:'Notas guardadas',
  created:'Caso creado',deleted:'Caso eliminado',archivedMsg:'Caso archivado',reactMsg:'Caso reactivado',copied:'Copiado al portapapeles',noCopy:'No se pudo copiar',
  pendOf:n=>`Pendientes de ${n}:`,allDone:n=>`${n}: todo listo.`,allClear:'Todo al día.',mark:'Marcar',unmark:'Desmarcar',filter:'Filtro',
- askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'No tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas',noPerm:'Solo el manager puede eliminar casos.'},
+ askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'No tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas',noPerm:'Solo el manager puede eliminar casos.',
+ missIns:'falta preguntar si tiene seguro',owner:'Lleva el caso',ownerShort:'Lleva',ownerPh:'Nombre de quien lleva el caso',ownerLock:'Solo el manager puede asignarlo o cambiarlo.'},
 en:{title:'Case checklist',signin:'Sign in with your email and password.',email:'Email',pw:'Password',enter:'Sign in',forgot:'Forgot my password',
  badlogin:'Wrong email or password.',needEmail:'Type your email first.',resetSent:'If the email exists, a link to set a new password was sent.',
  newPwT:'New password',newPwD:'Type the password you will use from now on.',newPw:'New password',savePw:'Save password',
@@ -182,7 +189,8 @@ en:{title:'Case checklist',signin:'Sign in with your email and password.',email:
  connected:'Connected',saving:'Saving…',saved:'Saved',notSaved:'Not saved: ',loadErr:'Could not load cases: ',notesSaved:'Notes saved',
  created:'Case created',deleted:'Case deleted',archivedMsg:'Case archived',reactMsg:'Case reactivated',copied:'Copied to clipboard',noCopy:'Could not copy',
  pendOf:n=>`Pending for ${n}:`,allDone:n=>`${n}: all done.`,allClear:'All up to date.',mark:'Check',unmark:'Uncheck',filter:'Filter',
- askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'No medical bills.',change:'Change answer',missAsk:'still need to ask about bills',noPerm:'Only the manager can delete cases.'}};
+ askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'No medical bills.',change:'Change answer',missAsk:'still need to ask about bills',noPerm:'Only the manager can delete cases.',
+ missIns:'still need to ask about insurance',owner:'Case handler',ownerShort:'Handler',ownerPh:'Name of who handles the case',ownerLock:'Only the manager can assign or change it.'}};
 
 let lang='es';
 try{const s=localStorage.getItem('ck-lang');if(s==='es'||s==='en')lang=s}catch(e){}
@@ -205,10 +213,18 @@ let sortBy='name',dFrom='',dTo='';
 try{sortBy=sessionStorage.getItem('ck-sort')||'name';dFrom=sessionStorage.getItem('ck-from')||'';dTo=sessionStorage.getItem('ck-to')||''}catch(e){}
 function saveList(){try{sessionStorage.setItem('ck-sort',sortBy);sessionStorage.setItem('ck-from',dFrom);sessionStorage.setItem('ck-to',dTo)}catch(e){}}
 
-const toApp=r=>({id:r.id,name:r.nombre,accident:r.fecha_accidente||'',created:r.fecha_ingreso||'',archived:!!r.archivado,notes:r.notas||'',items:r.items||{}});
-const isDone=(c,t)=>{const it=c.items[t.k]||{};if(t.ask)return it.has===false||(it.has===true&&!!it.done);return t.subs?t.subs.every(([s])=>it.subs&&it.subs[s]):!!it.done};
+const toApp=r=>({id:r.id,name:r.nombre,accident:r.fecha_accidente||'',created:r.fecha_ingreso||'',archived:!!r.archivado,notes:r.notas||'',owner:r.responsable||'',items:r.items||{}});
+/* ¿Tiene seguro esta parte (A cliente / B otro driver)? true, false o undefined (falta preguntar).
+   Casos viejos sin respuesta pero con casillas marcadas cuentan como "sí". */
+const gHas=(c,t,g)=>{const it=c.items[t.k]||{},ins=it.ins||{},key=g[2];
+  if(Object.prototype.hasOwnProperty.call(ins,key))return ins[key]===true?true:ins[key]===false?false:undefined;
+  const ss=it.subs||{};return g[1].some(([s])=>ss[s])?true:undefined};
+const gDone=(c,t,g)=>{const h=gHas(c,t,g);if(h===false)return true;if(h!==true)return false;const ss=(c.items[t.k]||{}).subs||{};return g[1].every(([s])=>ss[s])};
+const isDone=(c,t)=>{const it=c.items[t.k]||{};if(t.ask)return it.has===false||(it.has===true&&!!it.done);return t.groups?t.groups.every(g=>gDone(c,t,g)):!!it.done};
 const pend=c=>TASKS.filter(t=>!isDone(c,t));
-const miss=(c,t)=>{if(t.ask)return (c.items[t.k]||{}).has===undefined?' ('+T('missAsk')+')':'';if(!t.groups)return '';const ss=(c.items[t.k]||{}).subs||{};return ': '+t.groups.map(([g,l])=>{const m=l.filter(([s])=>!ss[s]).map(x=>tx(x[1]));return m.length?tx(g)+' ('+m.join(', ')+')':''}).filter(Boolean).join('; ')};
+const miss=(c,t)=>{if(t.ask)return (c.items[t.k]||{}).has===undefined?' ('+T('missAsk')+')':'';if(!t.groups)return '';const ss=(c.items[t.k]||{}).subs||{};
+  return ': '+t.groups.map(g=>{const h=gHas(c,t,g);if(h===undefined)return tx(g[0])+' ('+T('missIns')+')';if(h===false)return '';
+    const m=g[1].filter(([s])=>!ss[s]).map(x=>tx(x[1]));return m.length?tx(g[0])+' ('+m.join(', ')+')':''}).filter(Boolean).join('; ')};
 const item=(c,k)=>c.items[k]||(c.items[k]={});
 const byId=id=>CASES.find(c=>c.id===id);
 const active=()=>CASES.filter(c=>!c.archived);
@@ -284,7 +300,7 @@ function stripHTML(){const s=stats();return `<header class="strip"><div class="i
 <div class="who"><span id="status" class="status ${statusCls}">${esc(statusText())}</span><span>${esc(user&&user.email)}</span>${LANGBTN()}<button data-act="logout">${T('logout')}</button></div></div>
 <dl class="stats" id="stats"><div><dt>${T('active')}</dt><dd>${s.n}</dd></div><div><dt>${T('pendTasks')}</dt><dd>${s.p}</dd></div><div><dt>${T('upToDate')}</dt><dd>${s.ok}</dd></div></dl></div></header>`}
 function card(c){const p=pend(c).length,n=TASKS.length,d=n-p,pc=Math.round(d/n*100);
-  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}</span></span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span>
+  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}${c.owner?' · '+T('ownerShort')+': '+esc(c.owner):''}</span></span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span>
 <span class="prog"><span class="pbar ${p?'':'full'}" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-label="${d} ${T('of')} ${n}"><i style="width:${pc}%"></i></span><span class="pn">${d}/${n}</span></span></a>`}
 function listCards(){
   if(!loaded)return `<div class="empty">${T('loading')}</div>`;
@@ -318,17 +334,24 @@ function row(c,t,i){const done=isDone(c,t);
     return `<li class="row ${done?'done':''}"><button class="ck" data-k="${t.k}" aria-pressed="${done}" aria-label="${done?T('unmark'):T('mark')}: ${esc(tx(t.t))}">${CHECK}</button>
 <div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):T('stPend')}</span></div>
 <div class="ask meta"><span>${T('hasBills')}</span><button type="button" class="link" data-ask="${t.k}:reset">${T('change')}</button></div></div></li>`}
-  if(t.groups){const ss=(c.items[t.k]||{}).subs||{},n=t.subs.filter(([s])=>ss[s]).length;
+  if(t.groups){const ss=(c.items[t.k]||{}).subs||{};
+    const act=t.groups.filter(g=>gHas(c,t,g)===true).flatMap(g=>g[1]),n=act.filter(([s])=>ss[s]).length;
+    const gp=g=>{const h=gHas(c,t,g),id=`${t.k}:${g[2]}`;
+      const body=h===undefined
+        ?`<div class="ask gq"><span>${esc(tx(g[3]))}</span><button type="button" data-ins="${id}:yes">${T('yes')}</button><button type="button" data-ins="${id}:no">${T('no')}</button></div>`
+        :`<div class="ask meta gq"><span>${esc(tx(h?g[5]:g[4]))}</span><button type="button" class="link" data-ins="${id}:reset">${T('change')}</button></div>`+
+         (h?g[1].map(([s,x])=>`<label class="sub"><input type="checkbox" data-sub="${t.k}:${s}" ${ss[s]?'checked':''}> ${esc(tx(x))}</label>`).join(''):'');
+      return `<fieldset class="gp ${gDone(c,t,g)?'gok':''}"><legend>${esc(tx(g[0]))}</legend>${body}</fieldset>`};
     return `<li class="row grp ${done?'done':''}"><span class="ck" aria-hidden="true">${CHECK}</span>
-<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):n+' '+T('of')+' '+t.subs.length}</span></div>
-<div class="grps">${t.groups.map(([g,l])=>`<fieldset class="gp"><legend>${esc(tx(g))}</legend>${l.map(([s,x])=>`<label class="sub"><input type="checkbox" data-sub="${t.k}:${s}" ${ss[s]?'checked':''}> ${esc(tx(x))}</label>`).join('')}</fieldset>`).join('')}</div></div></li>`}
+<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):act.length?n+' '+T('of')+' '+act.length:T('stPend')}</span></div>
+<div class="grps">${t.groups.map(gp).join('')}</div></div></li>`}
   return `<li class="row ${done?'done':''}"><button class="ck" data-k="${t.k}" aria-pressed="${done}" aria-label="${done?T('unmark'):T('mark')}: ${esc(tx(t.t))}">${CHECK}</button>
 <div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):T('stPend')}</span></div></div></li>`}
 function detailView(c){
   if(!c)return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a><div class="empty">${loaded?T('gone'):T('loadingShort')}</div></div></main>`;
   const ts=TASKS,p=pend(c),d=ts.length-p.length;
   return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a>
-<div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">${T('accident')} ${fmt(c.accident)} · ${T('intake')} ${fmt(c.created)}${c.archived?' · '+T('archived'):''}</p></div><div class="big"><b>${d}</b><span>${T('doneOf')(d,ts.length,p.length)}</span></div></div>
+<div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">${T('accident')} ${fmt(c.accident)} · ${T('intake')} ${fmt(c.created)}${c.owner?' · '+T('ownerShort')+': '+esc(c.owner):''}${c.archived?' · '+T('archived'):''}</p></div><div class="big"><b>${d}</b><span>${T('doneOf')(d,ts.length,p.length)}</span></div></div>
 <div class="meter"><i style="width:${Math.round(d/ts.length*100)}%"></i></div>
 <ol class="list">${ts.map((t,i)=>row(c,t,i)).join('')}</ol><label class="gn">${T('notes')}<textarea data-gen placeholder="${T('notesPh')}">${esc(c.notes)}</textarea></label>
 <div class="actions"><button data-act="copy">${T('copy')}</button><button data-act="edit">${T('edit')}</button><button data-act="arch">${c.archived?T('reactivate'):T('archive')}</button>${isMgr?`<button data-act="del" class="danger">${T('del')}</button>`:''}</div></div></main>`}
@@ -355,15 +378,17 @@ function openForm(c){
 <label>${T('name')}<input name="name" required value="${esc(c?c.name:'')}" autocomplete="off"></label>
 <label>${T('accDate')}<input name="accident" type="date" value="${esc(c?c.accident:'')}"></label>
 <label>${T('inDate')}<input name="created" type="date" value="${esc(c?c.created:today())}"></label>
+<label>${T('owner')}<input name="owner" value="${esc(c?c.owner:'')}" autocomplete="off" placeholder="${isMgr?T('ownerPh'):''}" ${isMgr?'':'disabled'}>${isMgr?'':`<span class="hint">${T('ownerLock')}</span>`}</label>
 <p class="err" id="ferr"></p><div class="actions"><button type="button" data-close>${T('cancel')}</button><button class="primary" type="submit">${c?T('save'):T('create')}</button></div></form>`;
   m.hidden=false;m.querySelector('input').focus();
   $('#cf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')||'').trim();
     if(!name){$('#ferr').textContent=T('needName');return}
     const r={nombre:name,fecha_accidente:f.get('accident')||null,fecha_ingreso:f.get('created')||today()};
+    if(isMgr)r.responsable=String(f.get('owner')||'').trim()||null;
     const b=e.target.querySelector('[type=submit]');b.disabled=true;
     if(c){const {error}=await sb.from('casos').update(r).eq('id',c.id);b.disabled=false;
       if(error){$('#ferr').textContent=error.message;return}
-      c.name=name;c.accident=r.fecha_accidente||'';c.created=r.fecha_ingreso;closeModal();render();setStatus('saved')}
+      c.name=name;c.accident=r.fecha_accidente||'';c.created=r.fecha_ingreso;if(isMgr)c.owner=r.responsable||'';closeModal();render();setStatus('saved')}
     else{const {data,error}=await sb.from('casos').insert(r).select().single();b.disabled=false;
       if(error){$('#ferr').textContent=error.message;return}
       CASES.push(toApp(data));closeModal();location.hash='caso-'+data.id;setStatus('created')}});
@@ -394,6 +419,9 @@ $('#app').addEventListener('click',e=>{
   if(view!=='app')return;
   const f=e.target.closest('[data-f]');
   if(f){filter=f.dataset.f;try{sessionStorage.setItem('ck-filter',filter)}catch(x){}document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===f));$('#cards').innerHTML=listCards();return}
+  const ins=e.target.closest('[data-ins]');
+  if(ins){const c=cur();if(!c)return;const [k,g,v]=ins.dataset.ins.split(':'),t=TASKS.find(x=>x.k===k),it=item(c,k);
+    it.ins=it.ins||{};it.ins[g]=v==='yes'?true:v==='no'?false:null;const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
   const ak=e.target.closest('[data-ask]');
   if(ak){const c=cur();if(!c)return;const [k,v]=ak.dataset.ask.split(':'),it=item(c,k);
     if(v==='reset')delete it.has;else it.has=v==='yes';it.done=false;it.at='';render();save(c,{items:c.items});return}
@@ -415,7 +443,9 @@ $('#app').addEventListener('change',e=>{
   if(view!=='app')return;
   const c=cur(),el=e.target;if(!c)return;
   if(el.dataset.sub){const [k,s]=el.dataset.sub.split(':'),t=TASKS.find(x=>x.k===k),it=item(c,k);
-    it.subs=it.subs||{};it.subs[s]=el.checked;const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
+    it.subs=it.subs||{};it.subs[s]=el.checked;
+    const G=t.groups.find(g=>g[1].some(([x])=>x===s));if(G){it.ins=it.ins||{};it.ins[G[2]]=true}
+    const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
   if(el.hasAttribute('data-gen')){c.notes=el.value;save(c,{notas:c.notes},'notesSaved')}
 });
 $('#app').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#cards').innerHTML=listCards()}});
