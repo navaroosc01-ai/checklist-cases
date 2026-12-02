@@ -123,6 +123,10 @@ select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border
 .gp.gok{border-color:var(--co)}
 .hint{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
 input:disabled{opacity:.65;cursor:not-allowed}
+.st{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px}
+.own{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.own svg{width:16px;height:16px;flex:none;color:var(--co)}
+.own.none{color:var(--muted);font-weight:500;font-style:italic}.own.none svg{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -172,7 +176,7 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  created:'Caso creado',deleted:'Caso eliminado',archivedMsg:'Caso archivado',reactMsg:'Caso reactivado',copied:'Copiado al portapapeles',noCopy:'No se pudo copiar',
  pendOf:n=>`Pendientes de ${n}:`,allDone:n=>`${n}: todo listo.`,allClear:'Todo al día.',mark:'Marcar',unmark:'Desmarcar',filter:'Filtro',
  askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'No tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas',noPerm:'Solo el manager puede eliminar casos.',
- missIns:'falta preguntar si tiene seguro',owner:'Lleva el caso',ownerShort:'Lleva',ownerPh:'Nombre de quien lleva el caso',ownerLock:'Solo el manager puede asignarlo o cambiarlo.'},
+ missIns:'falta preguntar si tiene seguro',owner:'Lleva el caso',ownerShort:'Lleva',ownerPh:'Nombre de quien lleva el caso',ownerLock:'Solo el manager puede asignarlo o cambiarlo.',noOwner:'Sin asignar'},
 en:{title:'Case checklist',signin:'Sign in with your email and password.',email:'Email',pw:'Password',enter:'Sign in',forgot:'Forgot my password',
  badlogin:'Wrong email or password.',needEmail:'Type your email first.',resetSent:'If the email exists, a link to set a new password was sent.',
  newPwT:'New password',newPwD:'Type the password you will use from now on.',newPw:'New password',savePw:'Save password',
@@ -190,7 +194,7 @@ en:{title:'Case checklist',signin:'Sign in with your email and password.',email:
  created:'Case created',deleted:'Case deleted',archivedMsg:'Case archived',reactMsg:'Case reactivated',copied:'Copied to clipboard',noCopy:'Could not copy',
  pendOf:n=>`Pending for ${n}:`,allDone:n=>`${n}: all done.`,allClear:'All up to date.',mark:'Check',unmark:'Uncheck',filter:'Filter',
  askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'No medical bills.',change:'Change answer',missAsk:'still need to ask about bills',noPerm:'Only the manager can delete cases.',
- missIns:'still need to ask about insurance',owner:'Case handler',ownerShort:'Handler',ownerPh:'Name of who handles the case',ownerLock:'Only the manager can assign or change it.'}};
+ missIns:'still need to ask about insurance',owner:'Case handler',ownerShort:'Handler',ownerPh:'Name of who handles the case',ownerLock:'Only the manager can assign or change it.',noOwner:'Unassigned'}};
 
 let lang='es';
 try{const s=localStorage.getItem('ck-lang');if(s==='es'||s==='en')lang=s}catch(e){}
@@ -203,6 +207,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MES={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
 const fmt=d=>{if(!d)return '—';const p=String(d).split('-');if(p.length<3)return esc(d);const m=MES[lang][+p[1]-1]||'';return lang==='en'?`${m} ${+p[2]}, ${p[0]}`:`${+p[2]} ${m} ${p[0]}`};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 let isMgr=false;
@@ -300,7 +305,7 @@ function stripHTML(){const s=stats();return `<header class="strip"><div class="i
 <div class="who"><span id="status" class="status ${statusCls}">${esc(statusText())}</span><span>${esc(user&&user.email)}</span>${LANGBTN()}<button data-act="logout">${T('logout')}</button></div></div>
 <dl class="stats" id="stats"><div><dt>${T('active')}</dt><dd>${s.n}</dd></div><div><dt>${T('pendTasks')}</dt><dd>${s.p}</dd></div><div><dt>${T('upToDate')}</dt><dd>${s.ok}</dd></div></dl></div></header>`}
 function card(c){const p=pend(c).length,n=TASKS.length,d=n-p,pc=Math.round(d/n*100);
-  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}${c.owner?' · '+T('ownerShort')+': '+esc(c.owner):''}</span></span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span>
+  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}</span></span><span class="st"><span class="own ${c.owner?'':'none'}" title="${T('owner')}">${PERSON}${c.owner?esc(c.owner):T('noOwner')}</span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></span>
 <span class="prog"><span class="pbar ${p?'':'full'}" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-label="${d} ${T('of')} ${n}"><i style="width:${pc}%"></i></span><span class="pn">${d}/${n}</span></span></a>`}
 function listCards(){
   if(!loaded)return `<div class="empty">${T('loading')}</div>`;
