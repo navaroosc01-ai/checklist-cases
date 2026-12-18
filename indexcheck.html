@@ -11,8 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--muted:light-dark(#555d70,#9ba4be);
 --zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d3daf0,#263056);--co:light-dark(#1240e0,#6f8cff);
---strip:light-dark(#1240e0,#0f2c9e);--pend:light-dark(#d23a2b,#ff7666);--pendbg:light-dark(#fdecea,#3a1714);--card:light-dark(#ffffff,#0f1426);--onco:light-dark(#ffffff,#0a0d18);
---prog:light-dark(#d9a000,#f2c94c);--full:light-dark(#1e9e4f,#4cd07d)}
+--strip:light-dark(#1240e0,#0f2c9e);--pend:light-dark(#d23a2b,#ff7666);--pendbg:light-dark(#fdecea,#3a1714);--card:light-dark(#ffffff,#0f1426);--onco:light-dark(#ffffff,#0a0d18)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
@@ -105,39 +104,53 @@ code{background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anyw
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .langbtn{min-height:32px;padding:0 10px;font-size:13px;letter-spacing:.02em}
 .box .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.ask{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:4px 0 4px 30px;font-size:15px}
-.ask button{min-height:40px}.ask .link{min-height:40px}
-@media(max-width:600px){.ask{margin-left:0}}
-select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;min-height:46px;width:100%}
-.sortbar{align-items:flex-end}
-.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);flex:1 1 170px}
-.tools .fld input{width:100%;flex:none}
-.cn{display:flex;flex-direction:column;gap:2px}.cd{font-size:13px;color:var(--muted)}
-.card{flex-wrap:wrap}
-.prog{flex:1 0 100%;display:flex;align-items:center;gap:10px}
-.pbar{flex:1;height:8px;background:var(--zone);border-radius:9px;overflow:hidden}
-.pbar i{display:block;height:100%;background:var(--prog);border-radius:9px;transition:width .3s,background-color .3s}
-.pbar.full i{background:var(--full)}
-.pn{font-size:12px;font-weight:600;color:var(--muted);min-width:38px;text-align:right}
-.gp .gq{margin:6px 0 4px}
-.gp.gok{border-color:var(--co)}
-.hint{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
-input:disabled{opacity:.65;cursor:not-allowed}
-.st{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px}
-.own{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
-.own svg{width:16px;height:16px;flex:none;color:var(--co)}
-.own.none{color:var(--muted);font-weight:500;font-style:italic}.own.none svg{color:var(--muted)}
+#print{display:none}
+@media print{
+ @page{size:letter;margin:14mm 15mm}
+ :root{color-scheme:light}
+ body{background:#fff!important;color:#111!important}
+ body>*:not(#print){display:none!important}
+ #print{display:block;font:11pt/1.4 Arial,Helvetica,sans-serif;color:#111}
+}
+#print .pt{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5pt solid #111;padding-bottom:6pt}
+#print .pt h1{font:bold 12pt Arial,sans-serif;margin:0;letter-spacing:.02em;text-transform:uppercase}
+#print .pt span{font-size:9pt;color:#444}
+#print h2{font:bold 20pt/1.1 Arial,sans-serif;margin:9pt 0 5pt}
+#print .pm{display:grid;grid-template-columns:repeat(3,1fr);border:1pt solid #111;margin-bottom:8pt}
+#print .pm div{padding:6pt 9pt;border-right:1pt solid #111}#print .pm div:last-child{border-right:0}
+#print .pm small{display:block;font-size:8.5pt;color:#444;text-transform:uppercase;letter-spacing:.03em}
+#print .pm b{font-size:12.5pt}
+#print table{width:100%;border-collapse:collapse}
+#print th{font-size:8.5pt;text-transform:uppercase;letter-spacing:.03em;text-align:left;border-bottom:1.5pt solid #111;padding:4pt 6pt;color:#333}
+#print td{border-bottom:.75pt solid #999;padding:4.5pt 6pt;vertical-align:top}
+#print td.n{width:22pt;color:#555;font-weight:bold}#print td.b{width:24pt}
+#print .bx{display:inline-block;flex:none;width:12pt;height:12pt;border:1.3pt solid #111;text-align:center;line-height:10pt;font-size:11pt;font-weight:bold}
+#print td.s{width:72pt;font-weight:bold;white-space:nowrap}#print td.d{width:78pt;white-space:nowrap;color:#333}
+#print .pp{text-decoration:underline}
+#print .ps{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt;margin-top:5pt}
+#print .ps h4{margin:0 0 2pt;font-size:9.5pt}
+#print .ps p{margin:0 0 1pt;font-size:10pt;display:flex;gap:6pt;align-items:center}
+#print .ps .bx{width:10pt;height:10pt;line-height:8pt;font-size:9pt}
+#print .sec{margin-top:9pt;border:1pt solid #111;padding:7pt 9pt;break-inside:avoid}
+#print .sec h3{margin:0 0 4pt;font:bold 9pt Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+#print .sec p{margin:0;white-space:pre-wrap}
+#print .ln{height:44pt;background:repeating-linear-gradient(transparent 0 21pt,#bbb 21pt 22pt)}
+#print .sg{display:grid;grid-template-columns:2fr 1fr;gap:24pt;margin-top:18pt;break-inside:avoid}
+#print .sg div{border-top:1pt solid #111;padding-top:3pt;font-size:9pt;color:#444}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="modal" class="modal" hidden></div>
+<div id="print"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 {
 /* ====== CONFIGURACIÓN / CONFIG ====== */
 const SUPABASE_URL = 'https://qnwvzarusedtisldwenq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MV4KRPPGqqRQU2obZPSW4w_ltVI4YfH';   // publishable key (nunca la secret/service_role)
+/* Administradores: ven el botón "Imprimir hoja" / Admins see the "Print sheet" button */
+const ADMINS = ['elizabethmv1899@gmail.com'];
 /* =================================== */
 
 const L=(es,en)=>({es,en});
@@ -145,16 +158,14 @@ const TASKS=[
 {k:'referral',t:L('Referral form (job form)','Referral form (job form)')},
 {k:'telefono',t:L('Registrar el teléfono del cliente (cel)',"Register client's phone (cell)")},
 {k:'ramon',t:L('Enviar contacto a Ramón','Send contact to Ramón')},
-{k:'bills',t:L('Bills médico / hospital','Medical / hospital bills'),ask:true},
 {k:'claims',t:L('Make a claims','Make claims'),groups:[
-  [L('A) Cliente','A) Client'),[['a_pip',L('P.I.P','P.I.P')],['a_ajustador',L('Ajustador','Adjuster')],['a_limite',L('Límite P.I.P','P.I.P limit')],['a_rc',L('Enviado P.I.P a Proveedor Médico','P.I.P sent to medical provider')],['a_pago',L('Recibimos información del pago P.I.P','P.I.P payment info received')]],
-   'a',L('¿El cliente tiene seguro?','Does the client have insurance?'),L('El cliente no tiene seguro.','The client has no insurance.'),L('El cliente sí tiene seguro.','The client has insurance.')],
-  [L('B) Otro driver','B) Other driver'),[['b_ajustador',L('Ajustador','Adjuster')],['b_limites',L('Límites','Limits')],['b_resp',L('Aceptación de responsabilidad','Liability accepted')]],
-   'b',L('¿El otro driver tiene seguro?','Does the other driver have insurance?'),L('El otro driver no tiene seguro.','The other driver has no insurance.'),L('El otro driver sí tiene seguro.','The other driver has insurance.')]]},
+  [L('A) Cliente','A) Client'),[['a_pip',L('P.I.P','P.I.P')],['a_ajustador',L('Ajustador','Adjuster')],['a_limite',L('Límite P.I.P','P.I.P limit')],['a_rc',L('Enviado PIP a RC Medical','PIP sent to RC Medical')],['a_pago',L('Recibimos información del pago P.I.P','P.I.P payment info received')]]],
+  [L('B) Otro driver','B) Other driver'),[['b_ajustador',L('Ajustador','Adjuster')],['b_limites',L('Límites','Limits')],['b_resp',L('Aceptación de responsabilidad','Liability accepted')]]]]},
 {k:'loas',t:L('Enviar LOAs','Send LOAs')},
 {k:'policia',t:L('Solicitud de reporte de policía','Police report request')},
 {k:'mapa',t:L('Mapa del accidente','Accident map')},
 {k:'audio',t:L('Redactar el accidente con el audio','Write up the accident from the audio')},
+{k:'limites',t:L('Solicitud de límites','Limits request')},
 {k:'master',t:L('Alimentar el máster','Update the master')}];
 TASKS.forEach(t=>{if(t.groups)t.subs=t.groups.flatMap(g=>g[1])});
 
@@ -165,7 +176,7 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  cfgT:'Falta conectar Supabase',cfgD:'Pega tu Project URL y tu publishable key en las líneas de CONFIGURACIÓN al inicio del script.',
  logout:'Salir',active:'Casos activos',pendTasks:'Tareas pendientes',upToDate:'Casos al día',cases:'Casos',byTask:'Pendientes por tarea',newCase:'+ Nuevo caso',
  search:'Buscar cliente',fPend:'Con pendientes',fDone:'Completos',fArch:'Archivados',fAll:'Todos',backup:'Descargar respaldo',loading:'Cargando casos…',
- eNone:'Ningún caso coincide con la búsqueda o las fechas.',sortL:'Ordenar',sName:'Nombre A-Z',sDesc:'Firma más reciente',sAsc:'Firma más antigua',from:'Firma desde',to:'Firma hasta',clear:'Limpiar fechas',ePend:'No hay casos con pendientes. Todo al día.',eDone:'Aún no hay casos completos.',eArch:'No hay casos archivados.',eAll:'Todavía no hay casos. Crea el primero con "+ Nuevo caso".',
+ eNone:'Ningún cliente coincide con la búsqueda.',ePend:'No hay casos con pendientes. Todo al día.',eDone:'Aún no hay casos completos.',eArch:'No hay casos archivados.',eAll:'Todavía no hay casos. Crea el primero con "+ Nuevo caso".',
  stPend:'Pendiente',stDone:'Completo',ready:'Listo',of:'de',back:'← Todos los casos',gone:'Este caso ya no existe.',loadingShort:'Cargando…',
  accident:'Accidente',intake:'Firma',archived:'Archivado',doneOf:(d,n,p)=>`de ${n} hechas · ${p} pendientes`,
  notes:'Notas del caso',notesPh:'Cualquier detalle del caso',copy:'Copiar pendientes',edit:'Editar datos',archive:'Archivar',reactivate:'Reactivar',del:'Eliminar',
@@ -175,15 +186,14 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  connected:'Conectado',saving:'Guardando…',saved:'Guardado',notSaved:'No se guardó: ',loadErr:'No se pudieron cargar los casos: ',notesSaved:'Notas guardadas',
  created:'Caso creado',deleted:'Caso eliminado',archivedMsg:'Caso archivado',reactMsg:'Caso reactivado',copied:'Copiado al portapapeles',noCopy:'No se pudo copiar',
  pendOf:n=>`Pendientes de ${n}:`,allDone:n=>`${n}: todo listo.`,allClear:'Todo al día.',mark:'Marcar',unmark:'Desmarcar',filter:'Filtro',
- askQ:'¿Hay facturas de hospital u otro servicio médico?',yes:'Sí',no:'No',hasBills:'Sí hay facturas: queda pendiente hasta resolverlas.',noBills:'No tiene facturas médicas.',change:'Cambiar respuesta',missAsk:'falta preguntar si hay facturas',noPerm:'Solo el manager puede eliminar casos.',
- missIns:'falta preguntar si tiene seguro',owner:'Lleva el caso',ownerShort:'Lleva',ownerPh:'Nombre de quien lleva el caso',ownerLock:'Solo el manager puede asignarlo o cambiarlo.',noOwner:'Sin asignar'},
+ printBtn:'Imprimir hoja',pTitle:'Checklist del caso',printedOn:'Impreso el',progress:'Avance',doneCount:(d,n)=>`${d} de ${n} listos`,thTask:'Tarea',thStatus:'Estado',thDate:'Fecha',handNotes:'Notas a mano',reviewed:'Revisado por'},
 en:{title:'Case checklist',signin:'Sign in with your email and password.',email:'Email',pw:'Password',enter:'Sign in',forgot:'Forgot my password',
  badlogin:'Wrong email or password.',needEmail:'Type your email first.',resetSent:'If the email exists, a link to set a new password was sent.',
  newPwT:'New password',newPwD:'Type the password you will use from now on.',newPw:'New password',savePw:'Save password',
  cfgT:'Supabase is not connected',cfgD:'Paste your Project URL and publishable key in the CONFIG lines at the top of the script.',
  logout:'Sign out',active:'Active cases',pendTasks:'Pending tasks',upToDate:'Cases up to date',cases:'Cases',byTask:'Pending by task',newCase:'+ New case',
  search:'Search client',fPend:'With pending',fDone:'Complete',fArch:'Archived',fAll:'All',backup:'Download backup',loading:'Loading cases…',
- eNone:'No case matches the search or dates.',sortL:'Sort',sName:'Name A-Z',sDesc:'Newest signed',sAsc:'Oldest signed',from:'Signed from',to:'Signed to',clear:'Clear dates',ePend:'No cases with pending items. All up to date.',eDone:'No complete cases yet.',eArch:'No archived cases.',eAll:'No cases yet. Create the first one with "+ New case".',
+ eNone:'No client matches the search.',ePend:'No cases with pending items. All up to date.',eDone:'No complete cases yet.',eArch:'No archived cases.',eAll:'No cases yet. Create the first one with "+ New case".',
  stPend:'Pending',stDone:'Complete',ready:'Done',of:'of',back:'← All cases',gone:'This case no longer exists.',loadingShort:'Loading…',
  accident:'Accident',intake:'Signed',archived:'Archived',doneOf:(d,n,p)=>`of ${n} done · ${p} pending`,
  notes:'Case notes',notesPh:'Any detail about the case',copy:'Copy pending',edit:'Edit details',archive:'Archive',reactivate:'Reactivate',del:'Delete',
@@ -193,8 +203,7 @@ en:{title:'Case checklist',signin:'Sign in with your email and password.',email:
  connected:'Connected',saving:'Saving…',saved:'Saved',notSaved:'Not saved: ',loadErr:'Could not load cases: ',notesSaved:'Notes saved',
  created:'Case created',deleted:'Case deleted',archivedMsg:'Case archived',reactMsg:'Case reactivated',copied:'Copied to clipboard',noCopy:'Could not copy',
  pendOf:n=>`Pending for ${n}:`,allDone:n=>`${n}: all done.`,allClear:'All up to date.',mark:'Check',unmark:'Uncheck',filter:'Filter',
- askQ:'Are there hospital or other medical bills?',yes:'Yes',no:'No',hasBills:'There are bills: stays pending until resolved.',noBills:'No medical bills.',change:'Change answer',missAsk:'still need to ask about bills',noPerm:'Only the manager can delete cases.',
- missIns:'still need to ask about insurance',owner:'Case handler',ownerShort:'Handler',ownerPh:'Name of who handles the case',ownerLock:'Only the manager can assign or change it.',noOwner:'Unassigned'}};
+ printBtn:'Print sheet',pTitle:'Case checklist',printedOn:'Printed on',progress:'Progress',doneCount:(d,n)=>`${d} of ${n} done`,thTask:'Task',thStatus:'Status',thDate:'Date',handNotes:'Handwritten notes',reviewed:'Reviewed by'}};
 
 let lang='es';
 try{const s=localStorage.getItem('ck-lang');if(s==='es'||s==='en')lang=s}catch(e){}
@@ -207,32 +216,20 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MES={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
 const fmt=d=>{if(!d)return '—';const p=String(d).split('-');if(p.length<3)return esc(d);const m=MES[lang][+p[1]-1]||'';return lang==='en'?`${m} ${+p[2]}, ${p[0]}`:`${+p[2]} ${m} ${p[0]}`};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-let isMgr=false;
 let sb=null,chan=null,user=null,view='boot',recovery=false,CASES=[],loaded=false,pending=0,needRefresh=false,rt=null;
 let statusKey='',statusRaw='',statusCls='',q='',filter='pend';
 try{filter=sessionStorage.getItem('ck-filter')||'pend'}catch(e){}
-let sortBy='name',dFrom='',dTo='';
-try{sortBy=sessionStorage.getItem('ck-sort')||'name';dFrom=sessionStorage.getItem('ck-from')||'';dTo=sessionStorage.getItem('ck-to')||''}catch(e){}
-function saveList(){try{sessionStorage.setItem('ck-sort',sortBy);sessionStorage.setItem('ck-from',dFrom);sessionStorage.setItem('ck-to',dTo)}catch(e){}}
 
-const toApp=r=>({id:r.id,name:r.nombre,accident:r.fecha_accidente||'',created:r.fecha_ingreso||'',archived:!!r.archivado,notes:r.notas||'',owner:r.responsable||'',items:r.items||{}});
-/* ¿Tiene seguro esta parte (A cliente / B otro driver)? true, false o undefined (falta preguntar).
-   Casos viejos sin respuesta pero con casillas marcadas cuentan como "sí". */
-const gHas=(c,t,g)=>{const it=c.items[t.k]||{},ins=it.ins||{},key=g[2];
-  if(Object.prototype.hasOwnProperty.call(ins,key))return ins[key]===true?true:ins[key]===false?false:undefined;
-  const ss=it.subs||{};return g[1].some(([s])=>ss[s])?true:undefined};
-const gDone=(c,t,g)=>{const h=gHas(c,t,g);if(h===false)return true;if(h!==true)return false;const ss=(c.items[t.k]||{}).subs||{};return g[1].every(([s])=>ss[s])};
-const isDone=(c,t)=>{const it=c.items[t.k]||{};if(t.ask)return it.has===false||(it.has===true&&!!it.done);return t.groups?t.groups.every(g=>gDone(c,t,g)):!!it.done};
+const toApp=r=>({id:r.id,name:r.nombre,accident:r.fecha_accidente||'',created:r.fecha_ingreso||'',archived:!!r.archivado,notes:r.notas||'',items:r.items||{}});
+const isDone=(c,t)=>{const it=c.items[t.k]||{};return t.subs?t.subs.every(([s])=>it.subs&&it.subs[s]):!!it.done};
 const pend=c=>TASKS.filter(t=>!isDone(c,t));
-const miss=(c,t)=>{if(t.ask)return (c.items[t.k]||{}).has===undefined?' ('+T('missAsk')+')':'';if(!t.groups)return '';const ss=(c.items[t.k]||{}).subs||{};
-  return ': '+t.groups.map(g=>{const h=gHas(c,t,g);if(h===undefined)return tx(g[0])+' ('+T('missIns')+')';if(h===false)return '';
-    const m=g[1].filter(([s])=>!ss[s]).map(x=>tx(x[1]));return m.length?tx(g[0])+' ('+m.join(', ')+')':''}).filter(Boolean).join('; ')};
+const miss=(c,t)=>{if(!t.groups)return '';const ss=(c.items[t.k]||{}).subs||{};return ': '+t.groups.map(([g,l])=>{const m=l.filter(([s])=>!ss[s]).map(x=>tx(x[1]));return m.length?tx(g)+' ('+m.join(', ')+')':''}).filter(Boolean).join('; ')};
 const item=(c,k)=>c.items[k]||(c.items[k]={});
 const byId=id=>CASES.find(c=>c.id===id);
 const active=()=>CASES.filter(c=>!c.archived);
+const isAdmin=()=>!!(user&&user.email&&ADMINS.map(x=>x.toLowerCase()).includes(user.email.toLowerCase()));
 const cur=()=>{const h=location.hash.slice(1);return h.startsWith('caso-')?byId(h.slice(5)):null};
 
 const statusText=()=>(statusKey?T(statusKey):'')+statusRaw;
@@ -244,7 +241,7 @@ async function load(soft){
   if(error){setStatus('loadErr',error.message,'bad');if(!soft)render();return}
   CASES=data.map(toApp);loaded=true;
   const a=document.activeElement;
-  if(soft&&a&&['q','sort','from','to'].includes(a.id)){const el=$('#cards');if(el)el.innerHTML=listCards();renderStats()}else render();
+  if(soft&&a&&a.id==='q'){const el=$('#cards');if(el)el.innerHTML=listCards();renderStats()}else render();
 }
 async function save(c,fields,okKey){
   pending++;setStatus('saving');
@@ -271,16 +268,12 @@ function gate(inner){$('#app').innerHTML=`<div class="gate">${inner}</div>`}
 function configView(){gate(`<div class="box"><div class="top"><h2>${T('cfgT')}</h2>${LANGBTN()}</div><p>${T('cfgD')}</p></div>`)}
 function loginView(){
   const prev=$('#lf'),em=prev?prev.elements.email.value:'';
-  gate(`<form class="box" id="lf" autocomplete="off"><div class="top"><h2>${T('title')}</h2>${LANGBTN()}</div><p>${T('signin')}</p>
-<label>${T('email')}<input name="email" type="email" autocomplete="off" readonly required value="${esc(em)}"></label>
-<label>${T('pw')}<input name="pw" type="password" autocomplete="off" readonly required></label>
+  gate(`<form class="box" id="lf"><div class="top"><h2>${T('title')}</h2>${LANGBTN()}</div><p>${T('signin')}</p>
+<label>${T('email')}<input name="email" type="email" autocomplete="username" required value="${esc(em)}"></label>
+<label>${T('pw')}<input name="pw" type="password" autocomplete="current-password" required></label>
 <p class="err" id="lerr"></p><p class="msg" id="lmsg"></p>
 <div class="actions" style="justify-content:space-between"><button type="button" class="link" id="forgot">${T('forgot')}</button><button class="primary" type="submit">${T('enter')}</button></div></form>`);
-  const f=$('#lf');
-  /* Campos vacíos al entrar: el navegador no puede rellenarlos solo */
-  f.querySelectorAll('input').forEach(i=>{const on=()=>i.removeAttribute('readonly');i.addEventListener('focus',on);i.addEventListener('pointerdown',on)});
-  const wipe=()=>{if(!f.isConnected||f.contains(document.activeElement))return;if(!em)f.elements.email.value='';f.elements.pw.value=''};
-  setTimeout(wipe,150);setTimeout(wipe,800);
+  const f=$('#lf');if(!em)f.elements.email.focus();
   f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;$('#lerr').textContent='';
     const {error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});
     b.disabled=false;if(error)$('#lerr').textContent=/invalid/i.test(error.message)?T('badlogin'):error.message});
@@ -304,62 +297,38 @@ function renderStats(){const s=stats(),dd=document.querySelectorAll('#stats dd')
 function stripHTML(){const s=stats();return `<header class="strip"><div class="in"><div><h1>${T('title')}</h1>
 <div class="who"><span id="status" class="status ${statusCls}">${esc(statusText())}</span><span>${esc(user&&user.email)}</span>${LANGBTN()}<button data-act="logout">${T('logout')}</button></div></div>
 <dl class="stats" id="stats"><div><dt>${T('active')}</dt><dd>${s.n}</dd></div><div><dt>${T('pendTasks')}</dt><dd>${s.p}</dd></div><div><dt>${T('upToDate')}</dt><dd>${s.ok}</dd></div></dl></div></header>`}
-function card(c){const p=pend(c).length,n=TASKS.length,d=n-p,pc=Math.round(d/n*100);
-  return `<a class="card" href="#caso-${esc(c.id)}"><span class="cn"><b>${esc(c.name)}</b><span class="cd">${T('intake')} ${fmt(c.created)}</span></span><span class="st"><span class="own ${c.owner?'':'none'}" title="${T('owner')}">${PERSON}${c.owner?esc(c.owner):T('noOwner')}</span><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></span>
-<span class="prog"><span class="pbar ${p?'':'full'}" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-label="${d} ${T('of')} ${n}"><i style="width:${pc}%"></i></span><span class="pn">${d}/${n}</span></span></a>`}
+function card(c){const p=pend(c).length;
+  return `<a class="card" href="#caso-${esc(c.id)}"><b>${esc(c.name)}</b><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></a>`}
 function listCards(){
   if(!loaded)return `<div class="empty">${T('loading')}</div>`;
   const qq=q.trim().toLowerCase();
   let cs=CASES.filter(c=>!qq||String(c.name).toLowerCase().includes(qq));
   cs=cs.filter(c=>filter==='arch'?c.archived:filter==='all'?true:!c.archived&&(filter==='pend'?pend(c).length>0:pend(c).length===0));
-  let f1=dFrom,f2=dTo;if(f1&&f2&&f1>f2)[f1,f2]=[f2,f1];
-  cs=cs.filter(c=>(!f1||(c.created&&c.created>=f1))&&(!f2||(c.created&&c.created<=f2)));
-  const byName=(a,b)=>String(a.name).localeCompare(String(b.name),lang);
-  cs.sort(sortBy==='name'?byName:(a,b)=>{const x=a.created||'',y=b.created||'';if(x===y)return byName(a,b);if(!x)return 1;if(!y)return -1;return (x<y?-1:1)*(sortBy==='asc'?1:-1)});
+  cs.sort((a,b)=>String(a.name).localeCompare(String(b.name),lang));
   const msg={pend:'ePend',done:'eDone',arch:'eArch',all:'eAll'}[filter];
-  return cs.length?cs.map(card).join(''):`<div class="empty">${qq||f1||f2?T('eNone'):T(msg)}</div>`}
+  return cs.length?cs.map(card).join(''):`<div class="empty">${qq?T('eNone'):T(msg)}</div>`}
 function listView(){
   const F=[['pend','fPend'],['done','fDone'],['arch','fArch'],['all','fAll']];
   return `<main class="band"><div class="in"><div class="tools"><input id="q" type="search" placeholder="${T('search')}" value="${esc(q)}" aria-label="${T('search')}">
 <div class="seg" role="group" aria-label="${T('filter')}">${F.map(([k,l])=>`<button data-f="${k}" class="${filter===k?'on':''}">${T(l)}</button>`).join('')}</div></div>
-<div class="tools sortbar"><label class="fld">${T('sortL')}<select id="sort">${[['name','sName'],['desc','sDesc'],['asc','sAsc']].map(([k,l])=>`<option value="${k}" ${sortBy===k?'selected':''}>${T(l)}</option>`).join('')}</select></label>
-<label class="fld">${T('from')}<input id="from" type="date" value="${esc(dFrom)}"></label>
-<label class="fld">${T('to')}<input id="to" type="date" value="${esc(dTo)}"></label>
-<button type="button" data-act="clrdates" ${dFrom||dTo?'':'hidden'}>${T('clear')}</button></div>
 <div class="grid" id="cards">${listCards()}</div>
 <div class="foot"><button data-act="backup">${T('backup')}</button></div></div></main>`}
 function row(c,t,i){const done=isDone(c,t);
-  if(t.ask){const it=c.items[t.k]||{};
-    if(it.has===false)return `<li class="row grp done"><span class="ck" aria-hidden="true">${CHECK}</span>
-<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${T('ready')}</span></div>
-<div class="ask meta"><span>${T('noBills')}</span><button type="button" class="link" data-ask="${t.k}:reset">${T('change')}</button></div></div></li>`;
-    if(it.has!==true)return `<li class="row grp"><span class="ck" aria-hidden="true">${CHECK}</span>
-<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${T('stPend')}</span></div>
-<div class="ask"><span>${T('askQ')}</span><button data-ask="${t.k}:yes">${T('yes')}</button><button data-ask="${t.k}:no">${T('no')}</button></div></div></li>`;
-    return `<li class="row ${done?'done':''}"><button class="ck" data-k="${t.k}" aria-pressed="${done}" aria-label="${done?T('unmark'):T('mark')}: ${esc(tx(t.t))}">${CHECK}</button>
-<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):T('stPend')}</span></div>
-<div class="ask meta"><span>${T('hasBills')}</span><button type="button" class="link" data-ask="${t.k}:reset">${T('change')}</button></div></div></li>`}
-  if(t.groups){const ss=(c.items[t.k]||{}).subs||{};
-    const act=t.groups.filter(g=>gHas(c,t,g)===true).flatMap(g=>g[1]),n=act.filter(([s])=>ss[s]).length;
-    const gp=g=>{const h=gHas(c,t,g),id=`${t.k}:${g[2]}`;
-      const body=h===undefined
-        ?`<div class="ask gq"><span>${esc(tx(g[3]))}</span><button type="button" data-ins="${id}:yes">${T('yes')}</button><button type="button" data-ins="${id}:no">${T('no')}</button></div>`
-        :`<div class="ask meta gq"><span>${esc(tx(h?g[5]:g[4]))}</span><button type="button" class="link" data-ins="${id}:reset">${T('change')}</button></div>`+
-         (h?g[1].map(([s,x])=>`<label class="sub"><input type="checkbox" data-sub="${t.k}:${s}" ${ss[s]?'checked':''}> ${esc(tx(x))}</label>`).join(''):'');
-      return `<fieldset class="gp ${gDone(c,t,g)?'gok':''}"><legend>${esc(tx(g[0]))}</legend>${body}</fieldset>`};
+  if(t.groups){const ss=(c.items[t.k]||{}).subs||{},n=t.subs.filter(([s])=>ss[s]).length;
     return `<li class="row grp ${done?'done':''}"><span class="ck" aria-hidden="true">${CHECK}</span>
-<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):act.length?n+' '+T('of')+' '+act.length:T('stPend')}</span></div>
-<div class="grps">${t.groups.map(gp).join('')}</div></div></li>`}
+<div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):n+' '+T('of')+' '+t.subs.length}</span></div>
+<div class="grps">${t.groups.map(([g,l])=>`<fieldset class="gp"><legend>${esc(tx(g))}</legend>${l.map(([s,x])=>`<label class="sub"><input type="checkbox" data-sub="${t.k}:${s}" ${ss[s]?'checked':''}> ${esc(tx(x))}</label>`).join('')}</fieldset>`).join('')}</div></div></li>`}
   return `<li class="row ${done?'done':''}"><button class="ck" data-k="${t.k}" aria-pressed="${done}" aria-label="${done?T('unmark'):T('mark')}: ${esc(tx(t.t))}">${CHECK}</button>
 <div class="rb"><div class="rt"><span class="n">${i+1}</span><span class="lbl">${esc(tx(t.t))}</span><span class="when">${done?T('ready'):T('stPend')}</span></div></div></li>`}
 function detailView(c){
   if(!c)return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a><div class="empty">${loaded?T('gone'):T('loadingShort')}</div></div></main>`;
-  const ts=TASKS,p=pend(c),d=ts.length-p.length;
+  const p=pend(c),d=TASKS.length-p.length;
   return `<main class="band"><div class="detail"><a class="back" href="#">${T('back')}</a>
-<div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">${T('accident')} ${fmt(c.accident)} · ${T('intake')} ${fmt(c.created)}${c.owner?' · '+T('ownerShort')+': '+esc(c.owner):''}${c.archived?' · '+T('archived'):''}</p></div><div class="big"><b>${d}</b><span>${T('doneOf')(d,ts.length,p.length)}</span></div></div>
-<div class="meter"><i style="width:${Math.round(d/ts.length*100)}%"></i></div>
-<ol class="list">${ts.map((t,i)=>row(c,t,i)).join('')}</ol><label class="gn">${T('notes')}<textarea data-gen placeholder="${T('notesPh')}">${esc(c.notes)}</textarea></label>
-<div class="actions"><button data-act="copy">${T('copy')}</button><button data-act="edit">${T('edit')}</button><button data-act="arch">${c.archived?T('reactivate'):T('archive')}</button>${isMgr?`<button data-act="del" class="danger">${T('del')}</button>`:''}</div></div></main>`}
+<div class="dh"><div><h2>${esc(c.name)}</h2><p class="meta">${T('accident')} ${fmt(c.accident)} · ${T('intake')} ${fmt(c.created)}${c.archived?' · '+T('archived'):''}</p></div><div class="big"><b>${d}</b><span>${T('doneOf')(d,TASKS.length,p.length)}</span></div></div>
+<div class="meter"><i style="width:${Math.round(d/TASKS.length*100)}%"></i></div>
+<ol class="list">${TASKS.map((t,i)=>row(c,t,i)).join('')}</ol>
+<label class="gn">${T('notes')}<textarea data-gen placeholder="${T('notesPh')}">${esc(c.notes)}</textarea></label>
+<div class="actions">${isAdmin()?`<button class="primary" data-act="print">${T('printBtn')}</button>`:''}<button data-act="copy">${T('copy')}</button><button data-act="edit">${T('edit')}</button><button data-act="arch">${c.archived?T('reactivate'):T('archive')}</button><button data-act="del" class="danger">${T('del')}</button></div></div></main>`}
 function byTaskView(){
   const a=active();
   return `<main class="band"><div class="in"><div class="byhead"><p>${T('byTaskD')}</p><button data-act="copyall">${T('copyAll')}</button></div>
@@ -383,17 +352,15 @@ function openForm(c){
 <label>${T('name')}<input name="name" required value="${esc(c?c.name:'')}" autocomplete="off"></label>
 <label>${T('accDate')}<input name="accident" type="date" value="${esc(c?c.accident:'')}"></label>
 <label>${T('inDate')}<input name="created" type="date" value="${esc(c?c.created:today())}"></label>
-<label>${T('owner')}<input name="owner" value="${esc(c?c.owner:'')}" autocomplete="off" placeholder="${isMgr?T('ownerPh'):''}" ${isMgr?'':'disabled'}>${isMgr?'':`<span class="hint">${T('ownerLock')}</span>`}</label>
 <p class="err" id="ferr"></p><div class="actions"><button type="button" data-close>${T('cancel')}</button><button class="primary" type="submit">${c?T('save'):T('create')}</button></div></form>`;
   m.hidden=false;m.querySelector('input').focus();
   $('#cf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')||'').trim();
     if(!name){$('#ferr').textContent=T('needName');return}
     const r={nombre:name,fecha_accidente:f.get('accident')||null,fecha_ingreso:f.get('created')||today()};
-    if(isMgr)r.responsable=String(f.get('owner')||'').trim()||null;
     const b=e.target.querySelector('[type=submit]');b.disabled=true;
     if(c){const {error}=await sb.from('casos').update(r).eq('id',c.id);b.disabled=false;
       if(error){$('#ferr').textContent=error.message;return}
-      c.name=name;c.accident=r.fecha_accidente||'';c.created=r.fecha_ingreso;if(isMgr)c.owner=r.responsable||'';closeModal();render();setStatus('saved')}
+      c.name=name;c.accident=r.fecha_accidente||'';c.created=r.fecha_ingreso;closeModal();render();setStatus('saved')}
     else{const {data,error}=await sb.from('casos').insert(r).select().single();b.disabled=false;
       if(error){$('#ferr').textContent=error.message;return}
       CASES.push(toApp(data));closeModal();location.hash='caso-'+data.id;setStatus('created')}});
@@ -404,10 +371,26 @@ function confirmDel(c){
 <p class="err" id="derr"></p><div class="actions"><button data-close>${T('cancel')}</button><button class="primary" data-delok>${T('del')}</button></div></div>`;
   m.hidden=false;
   m.querySelector('[data-delok]').addEventListener('click',async ev=>{ev.target.disabled=true;
-    const {data,error}=await sb.from('casos').delete().eq('id',c.id).select('id');
+    const {error}=await sb.from('casos').delete().eq('id',c.id);
     if(error){ev.target.disabled=false;$('#derr').textContent=error.message;return}
-    if(!data||!data.length){ev.target.disabled=false;$('#derr').textContent=T('noPerm');return}
     CASES=CASES.filter(x=>x!==c);closeModal();location.hash='';render();setStatus('deleted')});
+}
+function printSheet(c){
+  const p=pend(c),d=TASKS.length-p.length,B=v=>`<span class="bx">${v?'✓':''}</span>`;
+  const rows=TASKS.map((t,i)=>{const it=c.items[t.k]||{},done=isDone(c,t);
+    let sub='',st=done?T('ready'):T('stPend');
+    if(t.groups){const ss=it.subs||{},n=t.subs.filter(([s])=>ss[s]).length;if(!done)st=n+' '+T('of')+' '+t.subs.length;
+      sub=`<div class="ps">${t.groups.map(([g,l])=>`<div><h4>${esc(tx(g))}</h4>${l.map(([s,x])=>`<p>${B(ss[s])}${esc(tx(x))}</p>`).join('')}</div>`).join('')}</div>`}
+    return `<tr><td class="n">${i+1}</td><td class="b">${B(done)}</td><td>${esc(tx(t.t))}${sub}</td><td class="s ${done?'':'pp'}">${st}</td><td class="d">${done&&it.at?fmt(it.at):'—'}</td></tr>`}).join('');
+  $('#print').innerHTML=`<div class="pt"><h1>${T('pTitle')}</h1><span>${T('printedOn')} ${fmt(today())}</span></div>
+<h2>${esc(c.name)}</h2>
+<div class="pm"><div><small>${T('accDate')}</small><b>${fmt(c.accident)}</b></div><div><small>${T('inDate')}</small><b>${fmt(c.created)}</b></div><div><small>${T('progress')}</small><b>${T('doneCount')(d,TASKS.length)}</b></div></div>
+<table><thead><tr><th>#</th><th></th><th>${T('thTask')}</th><th>${T('thStatus')}</th><th>${T('thDate')}</th></tr></thead><tbody>${rows}</tbody></table>
+${c.notes.trim()?`<div class="sec"><h3>${T('notes')}</h3><p>${esc(c.notes)}</p></div>`:''}
+<div class="sec"><h3>${T('handNotes')}</h3><div class="ln"></div></div>
+<div class="sg"><div>${T('reviewed')}</div><div>${T('thDate')}</div></div>`;
+  const old=document.title;document.title=c.name+' - '+T('pTitle');
+  setTimeout(()=>{window.print();document.title=old},50);
 }
 function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>setStatus('copied'),()=>setStatus('noCopy','','bad'))}catch(e){setStatus('noCopy','','bad')}}
 
@@ -424,12 +407,6 @@ $('#app').addEventListener('click',e=>{
   if(view!=='app')return;
   const f=e.target.closest('[data-f]');
   if(f){filter=f.dataset.f;try{sessionStorage.setItem('ck-filter',filter)}catch(x){}document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===f));$('#cards').innerHTML=listCards();return}
-  const ins=e.target.closest('[data-ins]');
-  if(ins){const c=cur();if(!c)return;const [k,g,v]=ins.dataset.ins.split(':'),t=TASKS.find(x=>x.k===k),it=item(c,k);
-    it.ins=it.ins||{};it.ins[g]=v==='yes'?true:v==='no'?false:null;const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
-  const ak=e.target.closest('[data-ask]');
-  if(ak){const c=cur();if(!c)return;const [k,v]=ak.dataset.ask.split(':'),it=item(c,k);
-    if(v==='reset')delete it.has;else it.has=v==='yes';it.done=false;it.at='';render();save(c,{items:c.items});return}
   const rw=e.target.closest('.row:not(.grp)'),ck=rw&&rw.querySelector('.ck');
   if(ck){const c=cur();if(!c)return;const t=TASKS.find(x=>x.k===ck.dataset.k),it=item(c,t.k),was=isDone(c,t);
     it.done=!was;it.at=was?'':today();render();save(c,{items:c.items});return}
@@ -437,10 +414,10 @@ $('#app').addEventListener('click',e=>{
   if(act==='new')openForm(null);
   else if(act==='logout')sb.auth.signOut();
   else if(act==='backup')backup();
-  else if(act==='clrdates'){dFrom='';dTo='';saveList();render()}
   else if(act==='edit'&&c)openForm(c);
   else if(act==='arch'&&c){c.archived=!c.archived;render();save(c,{archivado:c.archived},c.archived?'archivedMsg':'reactMsg')}
-  else if(act==='del'&&c&&isMgr)confirmDel(c);
+  else if(act==='del'&&c)confirmDel(c);
+  else if(act==='print'&&c&&isAdmin())printSheet(c);
   else if(act==='copy'&&c){const p=pend(c);copy(p.length?T('pendOf')(c.name)+'\n'+p.map(t=>'- '+tx(t.t)+miss(c,t)).join('\n'):T('allDone')(c.name))}
   else if(act==='copyall'){const a2=active();copy(TASKS.map(t=>{const cs=a2.filter(x=>!isDone(x,t));return cs.length?`${tx(t.t)}: ${cs.map(x=>x.name).join(', ')}`:''}).filter(Boolean).join('\n')||T('allClear'))}
 });
@@ -448,16 +425,10 @@ $('#app').addEventListener('change',e=>{
   if(view!=='app')return;
   const c=cur(),el=e.target;if(!c)return;
   if(el.dataset.sub){const [k,s]=el.dataset.sub.split(':'),t=TASKS.find(x=>x.k===k),it=item(c,k);
-    it.subs=it.subs||{};it.subs[s]=el.checked;
-    const G=t.groups.find(g=>g[1].some(([x])=>x===s));if(G){it.ins=it.ins||{};it.ins[G[2]]=true}
-    const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
+    it.subs=it.subs||{};it.subs[s]=el.checked;const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
   if(el.hasAttribute('data-gen')){c.notes=el.value;save(c,{notas:c.notes},'notesSaved')}
 });
 $('#app').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#cards').innerHTML=listCards()}});
-function listCtl(e){const id=e.target.id;if(view!=='app'||!['sort','from','to'].includes(id))return;
-  const v=e.target.value;if(id==='sort')sortBy=v;else if(id==='from')dFrom=v;else dTo=v;saveList();
-  const el=$('#cards');if(el)el.innerHTML=listCards();const cb=$('[data-act=clrdates]');if(cb)cb.hidden=!(dFrom||dTo)}
-$('#app').addEventListener('input',listCtl);$('#app').addEventListener('change',listCtl);
 $('#app').addEventListener('focusout',e=>{if(needRefresh&&e.target.matches('textarea')){needRefresh=false;setTimeout(()=>load(true),300)}});
 addEventListener('hashchange',()=>{if(recovery)return;render();scrollTo(0,0)});
 
@@ -465,8 +436,7 @@ addEventListener('hashchange',()=>{if(recovery)return;render();scrollTo(0,0)});
 function route(){
   if(recovery){view='recovery';recoveryView();return}
   if(!user){view='login';CASES=[];loaded=false;loginView();return}
-  if(view!=='app'){view='app';isMgr=false;setStatus('connected');render();load();
-    sb.rpc('es_manager').then(({data})=>{isMgr=data===true;render()},()=>{});
+  if(view!=='app'){view='app';setStatus('connected');render();load();
     if(!chan)chan=sb.channel('casos-cambios').on('postgres_changes',{event:'*',schema:'public',table:'casos'},()=>{if(view==='app')scheduleRefresh()}).subscribe()}
 }
 document.documentElement.lang=lang;document.title=T('title');
@@ -476,7 +446,7 @@ else{
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY')recovery=true;
     const was=user&&user.id;user=session?session.user:null;
-    if(ev==='SIGNED_OUT'){view='login';isMgr=false;if(chan){sb.removeChannel(chan);chan=null}}
+    if(ev==='SIGNED_OUT'){view='login';if(chan){sb.removeChannel(chan);chan=null}}
     if(!was||!user||ev==='PASSWORD_RECOVERY')setTimeout(route,0);
   });
 }
