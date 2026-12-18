@@ -105,6 +105,7 @@ code{background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anyw
 .langbtn{min-height:32px;padding:0 10px;font-size:13px;letter-spacing:.02em}
 .box .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 #print{display:none}
+#print .sheet{break-after:page}#print .sheet:last-child{break-after:auto}
 @media print{
  @page{size:letter;margin:14mm 15mm}
  :root{color-scheme:light}
@@ -186,7 +187,7 @@ es:{title:'Checklist de casos',signin:'Entra con tu correo y contraseña.',email
  connected:'Conectado',saving:'Guardando…',saved:'Guardado',notSaved:'No se guardó: ',loadErr:'No se pudieron cargar los casos: ',notesSaved:'Notas guardadas',
  created:'Caso creado',deleted:'Caso eliminado',archivedMsg:'Caso archivado',reactMsg:'Caso reactivado',copied:'Copiado al portapapeles',noCopy:'No se pudo copiar',
  pendOf:n=>`Pendientes de ${n}:`,allDone:n=>`${n}: todo listo.`,allClear:'Todo al día.',mark:'Marcar',unmark:'Desmarcar',filter:'Filtro',
- printBtn:'Imprimir hoja',pTitle:'Checklist del caso',printedOn:'Impreso el',progress:'Avance',doneCount:(d,n)=>`${d} de ${n} listos`,thTask:'Tarea',thStatus:'Estado',thDate:'Fecha',handNotes:'Notas a mano',reviewed:'Revisado por'},
+ printBtn:'Imprimir hoja',printAll:'Imprimir todos',pTitle:'Checklist del caso',printedOn:'Impreso el',progress:'Avance',doneCount:(d,n)=>`${d} de ${n} listos`,thTask:'Tarea',thStatus:'Estado',thDate:'Fecha',handNotes:'Notas a mano',reviewed:'Revisado por'},
 en:{title:'Case checklist',signin:'Sign in with your email and password.',email:'Email',pw:'Password',enter:'Sign in',forgot:'Forgot my password',
  badlogin:'Wrong email or password.',needEmail:'Type your email first.',resetSent:'If the email exists, a link to set a new password was sent.',
  newPwT:'New password',newPwD:'Type the password you will use from now on.',newPw:'New password',savePw:'Save password',
@@ -203,7 +204,7 @@ en:{title:'Case checklist',signin:'Sign in with your email and password.',email:
  connected:'Connected',saving:'Saving…',saved:'Saved',notSaved:'Not saved: ',loadErr:'Could not load cases: ',notesSaved:'Notes saved',
  created:'Case created',deleted:'Case deleted',archivedMsg:'Case archived',reactMsg:'Case reactivated',copied:'Copied to clipboard',noCopy:'Could not copy',
  pendOf:n=>`Pending for ${n}:`,allDone:n=>`${n}: all done.`,allClear:'All up to date.',mark:'Check',unmark:'Uncheck',filter:'Filter',
- printBtn:'Print sheet',pTitle:'Case checklist',printedOn:'Printed on',progress:'Progress',doneCount:(d,n)=>`${d} of ${n} done`,thTask:'Task',thStatus:'Status',thDate:'Date',handNotes:'Handwritten notes',reviewed:'Reviewed by'}};
+ printBtn:'Print sheet',printAll:'Print all',pTitle:'Case checklist',printedOn:'Printed on',progress:'Progress',doneCount:(d,n)=>`${d} of ${n} done`,thTask:'Task',thStatus:'Status',thDate:'Date',handNotes:'Handwritten notes',reviewed:'Reviewed by'}};
 
 let lang='es';
 try{const s=localStorage.getItem('ck-lang');if(s==='es'||s==='en')lang=s}catch(e){}
@@ -241,7 +242,7 @@ async function load(soft){
   if(error){setStatus('loadErr',error.message,'bad');if(!soft)render();return}
   CASES=data.map(toApp);loaded=true;
   const a=document.activeElement;
-  if(soft&&a&&a.id==='q'){const el=$('#cards');if(el)el.innerHTML=listCards();renderStats()}else render();
+  if(soft&&a&&a.id==='q'){const el=$('#cards');if(el)el.innerHTML=listCards();renderStats();syncPrintAll()}else render();
 }
 async function save(c,fields,okKey){
   pending++;setStatus('saving');
@@ -299,12 +300,17 @@ function stripHTML(){const s=stats();return `<header class="strip"><div class="i
 <dl class="stats" id="stats"><div><dt>${T('active')}</dt><dd>${s.n}</dd></div><div><dt>${T('pendTasks')}</dt><dd>${s.p}</dd></div><div><dt>${T('upToDate')}</dt><dd>${s.ok}</dd></div></dl></div></header>`}
 function card(c){const p=pend(c).length;
   return `<a class="card" href="#caso-${esc(c.id)}"><b>${esc(c.name)}</b><span class="chip ${p?'':'ok'}">${p?T('stPend'):T('stDone')}</span></a>`}
-function listCards(){
-  if(!loaded)return `<div class="empty">${T('loading')}</div>`;
+function visibleCases(){
   const qq=q.trim().toLowerCase();
   let cs=CASES.filter(c=>!qq||String(c.name).toLowerCase().includes(qq));
   cs=cs.filter(c=>filter==='arch'?c.archived:filter==='all'?true:!c.archived&&(filter==='pend'?pend(c).length>0:pend(c).length===0));
-  cs.sort((a,b)=>String(a.name).localeCompare(String(b.name),lang));
+  return cs.sort((a,b)=>String(a.name).localeCompare(String(b.name),lang));
+}
+function printAllLabel(){return T('printAll')+' ('+(loaded?visibleCases().length:0)+')'}
+function syncPrintAll(){const b=$('[data-act=printall]');if(b){b.textContent=printAllLabel();b.disabled=!loaded||!visibleCases().length}}
+function listCards(){
+  if(!loaded)return `<div class="empty">${T('loading')}</div>`;
+  const qq=q.trim().toLowerCase(),cs=visibleCases();
   const msg={pend:'ePend',done:'eDone',arch:'eArch',all:'eAll'}[filter];
   return cs.length?cs.map(card).join(''):`<div class="empty">${qq?T('eNone'):T(msg)}</div>`}
 function listView(){
@@ -312,7 +318,7 @@ function listView(){
   return `<main class="band"><div class="in"><div class="tools"><input id="q" type="search" placeholder="${T('search')}" value="${esc(q)}" aria-label="${T('search')}">
 <div class="seg" role="group" aria-label="${T('filter')}">${F.map(([k,l])=>`<button data-f="${k}" class="${filter===k?'on':''}">${T(l)}</button>`).join('')}</div></div>
 <div class="grid" id="cards">${listCards()}</div>
-<div class="foot"><button data-act="backup">${T('backup')}</button></div></div></main>`}
+<div class="foot">${isAdmin()?`<button class="primary" data-act="printall" ${loaded&&visibleCases().length?'':'disabled'}>${printAllLabel()}</button>`:''}<button data-act="backup">${T('backup')}</button></div></div></main>`}
 function row(c,t,i){const done=isDone(c,t);
   if(t.groups){const ss=(c.items[t.k]||{}).subs||{},n=t.subs.filter(([s])=>ss[s]).length;
     return `<li class="row grp ${done?'done':''}"><span class="ck" aria-hidden="true">${CHECK}</span>
@@ -375,23 +381,29 @@ function confirmDel(c){
     if(error){ev.target.disabled=false;$('#derr').textContent=error.message;return}
     CASES=CASES.filter(x=>x!==c);closeModal();location.hash='';render();setStatus('deleted')});
 }
-function printSheet(c){
+function sheetHTML(c){
   const p=pend(c),d=TASKS.length-p.length,B=v=>`<span class="bx">${v?'✓':''}</span>`;
   const rows=TASKS.map((t,i)=>{const it=c.items[t.k]||{},done=isDone(c,t);
     let sub='',st=done?T('ready'):T('stPend');
     if(t.groups){const ss=it.subs||{},n=t.subs.filter(([s])=>ss[s]).length;if(!done)st=n+' '+T('of')+' '+t.subs.length;
       sub=`<div class="ps">${t.groups.map(([g,l])=>`<div><h4>${esc(tx(g))}</h4>${l.map(([s,x])=>`<p>${B(ss[s])}${esc(tx(x))}</p>`).join('')}</div>`).join('')}</div>`}
     return `<tr><td class="n">${i+1}</td><td class="b">${B(done)}</td><td>${esc(tx(t.t))}${sub}</td><td class="s ${done?'':'pp'}">${st}</td><td class="d">${done&&it.at?fmt(it.at):'—'}</td></tr>`}).join('');
-  $('#print').innerHTML=`<div class="pt"><h1>${T('pTitle')}</h1><span>${T('printedOn')} ${fmt(today())}</span></div>
+  return `<section class="sheet"><div class="pt"><h1>${T('pTitle')}</h1><span>${T('printedOn')} ${fmt(today())}</span></div>
 <h2>${esc(c.name)}</h2>
 <div class="pm"><div><small>${T('accDate')}</small><b>${fmt(c.accident)}</b></div><div><small>${T('inDate')}</small><b>${fmt(c.created)}</b></div><div><small>${T('progress')}</small><b>${T('doneCount')(d,TASKS.length)}</b></div></div>
 <table><thead><tr><th>#</th><th></th><th>${T('thTask')}</th><th>${T('thStatus')}</th><th>${T('thDate')}</th></tr></thead><tbody>${rows}</tbody></table>
 ${c.notes.trim()?`<div class="sec"><h3>${T('notes')}</h3><p>${esc(c.notes)}</p></div>`:''}
 <div class="sec"><h3>${T('handNotes')}</h3><div class="ln"></div></div>
-<div class="sg"><div>${T('reviewed')}</div><div>${T('thDate')}</div></div>`;
-  const old=document.title;document.title=c.name+' - '+T('pTitle');
+<div class="sg"><div>${T('reviewed')}</div><div>${T('thDate')}</div></div></section>`;
+}
+function printSheets(list,title){
+  if(!list.length)return;
+  $('#print').innerHTML=list.map(sheetHTML).join('');
+  const old=document.title;document.title=title;
   setTimeout(()=>{window.print();document.title=old},50);
 }
+const printSheet=c=>printSheets([c],c.name+' - '+T('pTitle'));
+
 function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>setStatus('copied'),()=>setStatus('noCopy','','bad'))}catch(e){setStatus('noCopy','','bad')}}
 
 /* ---------- eventos ---------- */
@@ -406,7 +418,7 @@ $('#app').addEventListener('click',e=>{
   if(e.target.closest('[data-lang]')){switchLang();return}
   if(view!=='app')return;
   const f=e.target.closest('[data-f]');
-  if(f){filter=f.dataset.f;try{sessionStorage.setItem('ck-filter',filter)}catch(x){}document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===f));$('#cards').innerHTML=listCards();return}
+  if(f){filter=f.dataset.f;try{sessionStorage.setItem('ck-filter',filter)}catch(x){}document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===f));$('#cards').innerHTML=listCards();syncPrintAll();return}
   const rw=e.target.closest('.row:not(.grp)'),ck=rw&&rw.querySelector('.ck');
   if(ck){const c=cur();if(!c)return;const t=TASKS.find(x=>x.k===ck.dataset.k),it=item(c,t.k),was=isDone(c,t);
     it.done=!was;it.at=was?'':today();render();save(c,{items:c.items});return}
@@ -418,6 +430,7 @@ $('#app').addEventListener('click',e=>{
   else if(act==='arch'&&c){c.archived=!c.archived;render();save(c,{archivado:c.archived},c.archived?'archivedMsg':'reactMsg')}
   else if(act==='del'&&c)confirmDel(c);
   else if(act==='print'&&c&&isAdmin())printSheet(c);
+  else if(act==='printall'&&isAdmin())printSheets(visibleCases(),T('pTitle')+' - '+fmt(today()));
   else if(act==='copy'&&c){const p=pend(c);copy(p.length?T('pendOf')(c.name)+'\n'+p.map(t=>'- '+tx(t.t)+miss(c,t)).join('\n'):T('allDone')(c.name))}
   else if(act==='copyall'){const a2=active();copy(TASKS.map(t=>{const cs=a2.filter(x=>!isDone(x,t));return cs.length?`${tx(t.t)}: ${cs.map(x=>x.name).join(', ')}`:''}).filter(Boolean).join('\n')||T('allClear'))}
 });
@@ -428,7 +441,7 @@ $('#app').addEventListener('change',e=>{
     it.subs=it.subs||{};it.subs[s]=el.checked;const all=isDone(c,t);it.done=all;it.at=all?today():'';render();save(c,{items:c.items});return}
   if(el.hasAttribute('data-gen')){c.notes=el.value;save(c,{notas:c.notes},'notesSaved')}
 });
-$('#app').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#cards').innerHTML=listCards()}});
+$('#app').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#cards').innerHTML=listCards();syncPrintAll()}});
 $('#app').addEventListener('focusout',e=>{if(needRefresh&&e.target.matches('textarea')){needRefresh=false;setTimeout(()=>load(true),300)}});
 addEventListener('hashchange',()=>{if(recovery)return;render();scrollTo(0,0)});
 
